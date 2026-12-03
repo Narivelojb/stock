@@ -14,7 +14,7 @@ body.dark-theme nav{background:var(--panel)}body.dark-theme nav button{backgroun
 body.dark-theme button.secondary{background:#344256;color:#e5e7eb}body.dark-theme input,body.dark-theme select,body.dark-theme textarea{background:#182333;color:var(--ink);border-color:var(--line)}body.dark-theme table{background:var(--panel);color:var(--ink)}body.dark-theme th{background:var(--surface)}body.dark-theme .clickable-row:hover{background:#2b3a50}body.dark-theme .tag{background:#263d61;color:#c7dcff}body.dark-theme .notice{background:#49391d;color:#ffdf9e}body.dark-theme .loginbox{background:var(--panel);color:var(--ink)}body.dark-theme .labelprint{background:white;color:#111}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}
 header{background:#172b4d;color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header .header-right button, #themeToggle{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;background:#e9eef8;color:#1d376b}
+header .header-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}#themeToggle{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;background:#e9eef8;color:#1d376b}
 header .header-center{flex:1;text-align:center;min-width:180px}#companyNameDisplay{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#headerDateTime{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;text-align:right}
 header h1{font-size:20px;margin:0}header small{color:#cbd5e1}
 nav{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px;background:white;border-bottom:1px solid var(--line)}
@@ -66,7 +66,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:28
     <p class="small" id="recoveryMessage"></p>
   </div>
 </div>
-<header><div><h1>📦 Gestion de stock <span id="headerUserName" style="font-size:16px;font-weight:600;color:#cbd5e1;margin-left:10px"></span></h1><small>Consommables • Pièces de rechange • Multi-magasins</small></div><div class="header-center"><div id="companyNameDisplay">Société / Navire</div></div><div style="text-align:right"><div id="headerDateTime">—</div><div style="margin-top:6px"><button class="secondary" id="themeToggle" onclick="toggleTheme()">🌙</button></div></div></header>
+<header><div><h1>📦 Gestion de stock <span id="headerUserName" style="font-size:16px;font-weight:600;color:#cbd5e1;margin-left:10px"></span></h1><small>Consommables • Pièces de rechange • Multi-magasins</small></div><div class="header-center"><div id="companyNameDisplay">Société / Navire</div></div><div class="header-right"><div id="headerDateTime">—</div><button class="secondary" id="themeToggle" onclick="toggleTheme()" title="Passer en mode sombre" aria-label="Passer en mode sombre">🌙</button></div></header>
 <nav id="nav">
 <button class="active" data-page="dashboard">Tableau de bord</button><button data-page="articles">Articles</button><button data-page="movements">Entrées / Sorties</button><button data-page="transfers">Transferts</button><button data-page="stores">Magasins</button><button data-page="labels">Étiquettes</button><button data-page="history">Historique</button><button data-page="settings">Paramètres</button>
 </nav>
