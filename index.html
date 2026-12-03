@@ -13,10 +13,10 @@ body.dark-theme{--bg:#111827;--panel:#1f2937;--surface:#273449;--ink:#e5e7eb;--m
 body.dark-theme nav{background:var(--panel)}body.dark-theme nav button{background:#344256;color:#e5e7eb}body.dark-theme nav button.active{background:var(--blue);color:white}
 body.dark-theme button.secondary{background:#344256;color:#e5e7eb}body.dark-theme input,body.dark-theme select,body.dark-theme textarea{background:#182333;color:var(--ink);border-color:var(--line)}body.dark-theme table{background:var(--panel);color:var(--ink)}body.dark-theme th{background:var(--surface)}body.dark-theme .clickable-row:hover{background:#2b3a50}body.dark-theme .tag{background:#263d61;color:#c7dcff}body.dark-theme .notice{background:#49391d;color:#ffdf9e}body.dark-theme .loginbox{background:var(--panel);color:var(--ink)}body.dark-theme .labelprint{background:white;color:#111}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}
-header{background:#172b4d;color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#172b4d;color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:60}
 header .header-center{flex:1;text-align:center;min-width:180px}#companyNameDisplay{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#headerDateTime{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;text-align:right}
 header h1{font-size:20px;margin:0}header small{color:#cbd5e1}
-nav{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px;background:white;border-bottom:1px solid var(--line)}
+nav{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px;background:white;border-bottom:1px solid var(--line);position:sticky;top:var(--header-h,76px);z-index:50}
 button,.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:white;cursor:pointer;font-weight:600}
 button.secondary{background:#e9eef8;color:#1d376b}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
 nav button{background:#eef2f8;color:#344054}nav button.active{background:#2457c5;color:white}
@@ -357,6 +357,12 @@ function toggleTheme(){const dark=!document.body.classList.contains('dark-theme'
 function updateHeaderDateTime(){const el=document.getElementById('headerDateTime');if(!el)return;const now=new Date();const date=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const time=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});el.textContent=date.charAt(0).toUpperCase()+date.slice(1)+' • '+time;}
 function renderCompanyName(){const el=document.getElementById('companyNameDisplay');if(el)el.textContent=(db.companyName||'').trim()||'Société / Navire';const inp=document.getElementById('companyNameInput');if(inp&&document.activeElement!==inp)inp.value=db.companyName||'';}
 function saveCompanyName(){if(!requireAdmin())return;const v=document.getElementById('companyNameInput').value.trim();db.companyName=v;persist();renderCompanyName();alert(v?'Nom enregistré : '+v:'Nom effacé. Le titre par défaut s’affiche.');}
+
+function updateStickyOffset(){const h=document.querySelector('header');if(!h)return;document.documentElement.style.setProperty('--header-h',h.offsetHeight+'px');}
+window.addEventListener('resize',updateStickyOffset);
+window.addEventListener('load',updateStickyOffset);
+if(window.ResizeObserver){new ResizeObserver(updateStickyOffset).observe(document.querySelector('header'));}
+updateStickyOffset();
 setInterval(updateHeaderDateTime,1000);updateHeaderDateTime();
 function renderAll(){renderCompanyName();updateHeaderDateTime();applyPermissions();if(isAdmin())renderStaffList();refreshSelects();renderDashboard();renderArticles();renderStores();renderHistory();renderHistoryArchives();renderLabel();renderTransfers();if(!$('mDate').value)$('mDate').value=currentDateTimeLocal();if(!$('tDate').value)$('tDate').value=currentDateTimeLocal();updateCurrencyLabels()}
 function addStaffUser(){if(!requireAdmin())return;if(window.createCloudStaffUser)window.createCloudStaffUser();else alert('La connexion Supabase du personnel n’est pas prête.');}
