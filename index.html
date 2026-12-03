@@ -1,801 +1,661 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestion de stock V66</title>
-<link rel="icon" href="./icon-stockage.png?v=stockage1">
-<link rel="apple-touch-icon" href="./icon-stockage.png?v=stockage1">
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1d4ed8">
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relevé des paramètres</title><!-- Version 24 Sync -->
+<meta name="theme-color" content="#1d4ed8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Relevé des paramètres">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="./icon-thermometre.png?v=thermo1">
 <style>
-:root{--bg:#f3f5f8;--panel:#fff;--surface:#f8fafc;--ink:#182230;--muted:#667085;--line:#e4e7ec;--blue:#2457c5;--green:#16834a;--red:#c0392b}
-body.dark-theme{--bg:#111827;--panel:#1f2937;--surface:#273449;--ink:#e5e7eb;--muted:#aab4c3;--line:#3b4758;--blue:#477ee8;--green:#4ade80;--red:#f87171}
-body.dark-theme nav{background:var(--panel)}body.dark-theme nav button{background:#344256;color:#e5e7eb}body.dark-theme nav button.active{background:var(--blue);color:white}
-body.dark-theme button.secondary{background:#344256;color:#e5e7eb}body.dark-theme input,body.dark-theme select,body.dark-theme textarea{background:#182333;color:var(--ink);border-color:var(--line)}body.dark-theme table{background:var(--panel);color:var(--ink)}body.dark-theme th{background:var(--surface)}body.dark-theme .clickable-row:hover{background:#2b3a50}body.dark-theme .tag{background:#263d61;color:#c7dcff}body.dark-theme .notice{background:#49391d;color:#ffdf9e}body.dark-theme .loginbox{background:var(--panel);color:var(--ink)}body.dark-theme .labelprint{background:white;color:#111}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}
-header{background:#172b4d;color:white;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap;position:sticky;top:0;z-index:60}
-header .header-left{flex:1 1 0;min-width:0}header .header-center{flex:1 1 0;text-align:center;min-width:0}#companyNameDisplay{font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .header-right{flex:1 1 0;min-width:0;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}#headerDateTime{font-size:14px;font-weight:600;color:#fff;white-space:nowrap}header .header-right button{white-space:nowrap;background:#e9eef8;color:#1d376b}@media(max-width:760px){header{flex-wrap:wrap;padding:12px 14px}header .header-left{flex:1 1 100%;order:1}header .header-center{flex:1 1 100%;order:2;text-align:left}#companyNameDisplay{font-size:18px}header .header-right{flex:1 1 100%;order:3;align-items:flex-start;text-align:left}}
-header h1{font-size:20px;margin:0}header small{color:#cbd5e1}
-nav{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px;background:white;border-bottom:1px solid var(--line);position:sticky;top:var(--header-h,74px);z-index:50}
-button,.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:white;cursor:pointer;font-weight:600}
-button.secondary{background:#e9eef8;color:#1d376b}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
-nav button{background:#eef2f8;color:#344054}nav button.active{background:#2457c5;color:white}
-main{max-width:1200px;margin:22px auto;padding:0 16px}.page{display:none}.page.active{display:block}
-h2{font-size:21px;margin:0 0 15px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.metric{font-size:27px;font-weight:700;margin-top:5px}.metric-link{cursor:pointer;color:var(--blue);text-decoration:underline;text-decoration-style:dotted}.clickable-row{cursor:pointer}.clickable-row:hover{background:#f0f5ff}.muted{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-label{display:block;font-size:13px;font-weight:700;margin:9px 0 5px}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cfd5df;border-radius:8px;background:white;font:inherit}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-table{width:100%;border-collapse:collapse;background:white;font-size:14px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:14px}
-.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#eaf2ff;color:#234c9a;font-size:12px}
-.low{color:#b42318;font-weight:bold}.ok{color:#16834a;font-weight:bold}
-.notice{padding:11px 13px;border-radius:9px;background:#fff7e6;color:#7a4b00;margin:12px 0}
-.hidden{display:none!important}.small{font-size:12px;color:var(--muted)}
-#login{position:fixed;inset:0;background:#172b4d;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9}
-.loginbox{background:white;border-radius:14px;padding:25px;width:min(400px,100%)}
-dialog{border:0;border-radius:14px;padding:22px;max-width:520px;width:calc(100% - 28px);box-shadow:0 20px 70px #0004}
-dialog::backdrop{background:#14213dcc}
-.labelprint{border:2px dashed #444;padding:15px;width:330px;margin:12px auto;text-align:center;color:#111;background:white}
-.labelprint strong{font-size:18px}.barcode{font-family:monospace;font-size:25px;letter-spacing:2px;overflow-wrap:anywhere}
-footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:28px}
-@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}.labelprint{break-inside:avoid}}
+:root{--bg:#f4f6f8;--card:#fff;--txt:#111827;--mut:#4b5563;--border:#cbd5e1;--input:#fff;--btn:#2563eb;--btn2:#059669}
+body.dark{--bg:#12151a;--card:#1e242e;--txt:#f2f4f7;--mut:#c5cdd6;--border:#3a4352;--input:#2a313d;--btn:#3b82f6;--btn2:#10b981}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{font-size:22px;margin:0}.wrap{max-width:1000px;margin:auto;padding:0 14px 40px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0}
+label{font-weight:700;display:block;margin:10px 0 4px}input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--txt);font-size:16px}
+button{padding:12px 18px;border:0;border-radius:8px;background:var(--btn);color:#fff;font-weight:700;font-size:16px;cursor:pointer;margin:6px 6px 0 0}
+button.green{background:var(--btn2)}button.ghost{background:transparent;color:var(--txt);border:1px solid var(--border)}button.danger{background:#dc2626}button.orange{background:#f97316}
+button.toggle-btn{width:100%;text-align:left;font-size:18px;padding:16px;margin:0;background:#2563eb}body.dark button.toggle-btn{background:#1d4ed8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.dev{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
+.dev.sel{border:3px solid var(--btn);background:rgba(37,99,235,.08)}
+.checks{display:flex;flex-wrap:wrap;gap:10px}.checks label{font-weight:400;display:flex;gap:6px;align-items:center;margin:0}.checks input{width:auto}
+table{width:100%;border-collapse:collapse;overflow-x:auto;display:block;background:var(--card)}th{background:var(--card);color:var(--txt);border-bottom:1px solid var(--border);padding:10px;text-align:left;white-space:nowrap}td{background:var(--card);color:var(--txt);border-bottom:1px solid var(--border);padding:10px;text-align:left;white-space:nowrap}
+.alert2{background:var(--card);color:var(--txt);border-left:4px solid #dc2626}
+small{color:var(--mut)}.tech-list{position:relative}.suggest{position:absolute;left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:8px;z-index:5;display:none}.suggest div{padding:10px;cursor:pointer;border-bottom:1px solid var(--border)}
+.hidden{display:none!important}.box{margin-top:12px}.status{background:var(--card);border:2px solid var(--btn);border-radius:12px;padding:14px;margin:12px 0;font-size:17px}
+.colorbar{height:10px;border-radius:5px;width:100%;min-width:60px}.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;margin-right:6px;border:1px solid var(--border)}
+.swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0;margin:6px 4px 0 0}input[type=color]{height:48px;padding:4px;cursor:pointer}
+canvas.graph{width:100%;height:280px;background:var(--card);border:1px solid var(--border);border-radius:10px}.graph-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.graph-legend span{border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:14px}
+.mini{padding:8px 12px;font-size:14px}
+@media print{button,.no-print,.toggle-btn{display:none!important}.box,.hidden{display:block!important}}
+footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:28px}</style></head><body class="dark">
+<header><h1>Relevé des paramètres</h1><div id="bottomNameHeader" style="text-align:center;font-size:19px;margin-top:2px"><span id="bottomNameText"></span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><div><button class="ghost" id="btnInstall" style="display:none">📲 Installer l'appli</button><button class="ghost" onclick="toggleTheme()">🌙 Sombre / ☀️ Clair</button></div><div id="localDateTime" style="font-size:14px;color:var(--mut);white-space:nowrap;padding-right:4px"></div></div></header>
+<div class="wrap">
+<div class="status" id="topStatus" style="display:none">👨‍🔧 <b>Technicien actuel :</b> <span id="currentTech">Aucun</span> &nbsp;|&nbsp; <b>Fin :</b> <span id="endTime">-</span> &nbsp;|&nbsp; <b>Restant :</b> <span id="remaining">-</span> <button class="mini danger" onclick="endShift()" style="margin-left:10px">🛑 Fin de quart</button></div>
+<p><small>👆 Tout est masqué. Clique sur un bouton pour ouvrir, reclique pour refermer.</small></p>
 
-@media print{#printArea{display:block!important}.labelprint{width:330px;margin:0 auto;border:1px solid #111}.labelprint .label-meta{font-size:12px;text-align:left;margin-top:8px}.labelprint .code-area{margin:8px auto}.labelprint svg{max-width:100%;height:auto}.labelprint .qr-area{display:flex;justify-content:center;margin:8px auto}.labelprint .qr-area canvas,.labelprint .qr-area img{max-width:150px;height:auto}}
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-</head>
-<body>
-<div id="login"><div class="loginbox"><h2 id="loginTitle">Gestion de stock</h2><p class="muted" id="loginInfo">Identifiant et mot de passe requis.</p><label>Identifiant</label><input id="usernameInput" autocomplete="username" placeholder="ADMIN ou identifiant personnel"><label>Mot de passe</label><input id="passwordInput" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')enterApp()"><div class="actions"><button onclick="enterApp()">Continuer</button><button class="secondary" type="button" onclick="requestAdminPasswordReset()">Mot de passe oublié ?</button></div><p class="small" id="loginError"></p><p class="small">La récupération par e-mail concerne uniquement le compte ADMIN.</p></div></div>
+<!-- 1 TECHNICIEN -->
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-tech')">👨‍🔧 1. Technicien de quart <span id="arrow-box-tech">▼</span></button><div id="box-tech" class="box hidden">
+<div class="grid"><div class="tech-list"><label>Nom du technicien *</label><input id="techName" placeholder="Clique ici pour voir les noms..." autocomplete="off"><div class="suggest" id="suggest"></div><p style="margin:6px 0"><small>Pas de mot de passe pour les techniciens. Un nom nouveau ne peut pas démarrer de quart : c'est le chef qui ajoute les techniciens.</small></p></div>
 
-<div id="recoveryOverlay" class="hidden" style="position:fixed;inset:0;z-index:30;background:#172b4d;display:flex;align-items:center;justify-content:center;padding:18px">
-  <div class="loginbox" style="max-width:440px">
-    <h2>Créer un nouveau mot de passe</h2>
-    <p class="muted">Le lien de récupération a été vérifié. Choisissez votre nouveau mot de passe administrateur.</p>
-    <label>Nouveau mot de passe (8 caractères minimum)</label>
-    <input id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="8">
-    <label>Confirmer le nouveau mot de passe</label>
-    <input id="recoveryConfirmPassword" type="password" autocomplete="new-password" minlength="8">
-    <div class="actions"><button type="button" onclick="saveRecoveredAdminPassword()">Enregistrer le nouveau mot de passe</button></div>
-    <p class="small" id="recoveryMessage"></p>
-  </div>
+<div><label>Heure début *</label><input id="startTime" type="time" value=""></div>
+<div><label>Durée du quart *</label><input id="duration" type="time" value="" placeholder="Ex : 08:00"></div></div>
+<button onclick="startShift()">✅ Créer / Démarrer le quart</button><span id="techMsg"></span>
+<button class="ghost mini" onclick="toggleBox('box-manage-tech')">✏️ Gérer les techniciens — ajouter / modifier / supprimer <span id="arrow-box-manage-tech">▼</span></button><div id="box-manage-tech" class="box hidden"><h3>✏️ Gérer les techniciens — ajouter / modifier / supprimer</h3>
+<p><small>Pour <b>ajouter</b> : seul le <b>chef mécanicien</b> ajoute un technicien ici. Il tape son pass, puis Enregistrer — et pour <b>chaque</b> action suivante, le pass est <b>redemandé</b>. Les techniciens en quart <b>remplissent seulement les paramètres</b> : aucune modification, aucune suppression.</small></p>
+<div id="techUnlockBox"><label>🔐 Pass chef pour modifier la liste des techniciens — demandé à chaque action</label><input id="techUnlockPw" type="password" placeholder="Pass chef uniquement"><button class="orange" onclick="unlockTechEdit()">🔐 Montrer les boutons (chef)</button><span id="techUnlockMsg"></span><p style="margin:6px 0"><small>Le pass chef est demandé <b>à chaque action</b> : ajouter, puis supprimer juste après = le pass est redemandé. Aucune action ne reste ouverte après un pass.</small></p></div>
+<div id="techEditForm" style="display:none"><label>Nouveau nom / nom modifié</label><input id="techEditName" placeholder="Ex : Rakoto">
+<button class="orange" onclick="saveTechEdit()">💾 Enregistrer la modification</button></div><span id="techEditMsg"></span>
+<div id="techManage"></div>
+</div></div></div>
+
+<!-- 2 APPAREILS + PARAMETRES -->
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-dev')">⚙️ 2. Mes appareils + Paramètres <span id="arrow-box-dev">▼</span></button><div id="box-dev" class="box hidden">
+<h3>⚙️ Appareil</h3>
+<label>Nom de l'appareil</label><input id="devName" placeholder="Ex : Moteur 1">
+<label>Couleur de la barre pour cet appareil — c'est toi qui choisis</label><input id="devColor" type="color" value="#2563eb">
+<div><button type="button" class="swatch" style="background:#dc2626" onclick="setDevColor('#dc2626')"></button><button type="button" class="swatch" style="background:#f97316" onclick="setDevColor('#f97316')"></button><button type="button" class="swatch" style="background:#eab308" onclick="setDevColor('#eab308')"></button><button type="button" class="swatch" style="background:#059669" onclick="setDevColor('#059669')"></button><button type="button" class="swatch" style="background:#2563eb" onclick="setDevColor('#2563eb')"></button><button type="button" class="swatch" style="background:#7c3aed" onclick="setDevColor('#7c3aed')"></button><button type="button" class="swatch" style="background:#ec4899" onclick="setDevColor('#ec4899')"></button><button type="button" class="swatch" style="background:#06b6d4" onclick="setDevColor('#06b6d4')"></button></div>
+<label>Paramètres à relever pour cet appareil (coche à côté)</label><div class="checks" id="devChecks"></div>
+<button class="green" onclick="addDevice()">+ Ajouter appareil</button><span id="devMsg"></span><div id="devList"></div>
+<hr>
+<button class="ghost mini" onclick="toggleBox('box-manage-param')">📏 Gérer les paramètres à relever — ajouter / modifier / supprimer <span id="arrow-box-manage-param">▼</span></button><div id="box-manage-param" class="box hidden"><h3>📏 Paramètres à relever — ajouter / modifier / supprimer</h3>
+<p><small>Ce sont les mesures que tu peux cocher pour un appareil. Tu peux en créer de nouveaux, changer leur nom, ou en supprimer.</small></p>
+<label>Nom du paramètre</label><input id="paramName" placeholder="Ex : Temp échappement">
+<label>Unité (optionnel)</label><input id="paramUnit" placeholder="Ex : °C, bar, tr/min">
+<button class="green" onclick="addParam()">+ Ajouter paramètre</button> <button class="orange" onclick="saveParamEdit()">💾 Enregistrer la modification du paramètre</button><span id="paramMsg"></span>
+<div id="paramManage"></div>
+</div></div></div>
+
+<!-- 3 RELEVE -->
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-releve')">📝 3. Relevé <span id="arrow-box-releve">▼</span></button><div id="box-releve" class="box hidden">
+<p style="font-size:20px"><b>Appareil : <span id="selectedName">👆 Clique d'abord sur un appareil (onglet 2)</span></b></p>
+<label>Heure du relevé</label><input id="releveTime" type="time">
+<div id="releveFields" class="grid"></div>
+<label>Remarque</label><input id="remarque" placeholder="Optionnel">
+<button onclick="saveReleve()">✅ Enregistrer le relevé</button><span id="saveMsg"></span>
+<h3>Tableau du quart en cours</h3><div id="tableWrap"></div>
+</div></div>
+
+<!-- 4 FICHES -->
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-fiches')">📋 4. Fiches des techniciens <span id="arrow-box-fiches">▼</span></button><div id="box-fiches" class="box hidden"><div id="techList"></div></div></div>
+
+<!-- 5 HISTORIQUE -->
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-hist')">📚 5. Historique par appareil <span id="arrow-box-hist">▼</span></button><div id="box-hist" class="box hidden">
+<label>Choisir un appareil</label><select id="histSelect" onchange="renderHistory()"></select><div id="history"></div>
+</div></div>
+
+<!-- 6 GRAPHE -->
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-graph')">📈 6. Graphe - évolution de chaque appareil <span id="arrow-box-graph">▼</span></button><div id="box-graph" class="box hidden">
+<div class="grid"><div><label>Appareil</label><select id="graphDev" onchange="renderGraph()"></select></div><div><label>Paramètre à voir</label><select id="graphParam" onchange="renderGraph()"></select></div></div>
+<p><b id="graphTitle">-</b> &nbsp; <span id="graphStats"></span></p><canvas id="graphCanvas" class="graph" width="900" height="280"></canvas><div class="graph-legend" id="graphLegend"></div><div id="graphPoints"></div>
+</div></div>
+
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-chef')">🔐 Chef mécanicien — mot de passe unique <span id="arrow-box-chef">▼</span></button><div id="box-chef" class="box hidden">
+<p><small>Les techniciens n'ont <b>aucun</b> mot de passe : ils peuvent parcourir toutes les rubriques et remplir les relevés. <b>Seul le chef mécanicien</b> peut modifier quelque chose dans l'appli et <b>c'est lui seul qui ajoute les techniciens</b>. Son mot de passe est demandé <b>à chaque action</b> : il n'ouvre jamais une session.</small></p>
+<p><small id="chefPwState">Pass chef : non défini</small></p>
+<label>Nouveau mot de passe du chef mécanicien</label><input id="chefPwNew" type="password" placeholder="Ex : 123456">
+<button class="orange" onclick="setChefPw()">🔐 Définir / Changer le pass chef</button><span id="chefPwMsg"></span>
+<hr>
+<label>🚢 Nom qui se place sous le titre, tout en haut de la page</label><input id="bottomNameInput" placeholder="Ex : nom du navire, nom de la société...">
+<button class="orange" onclick="saveBottomName()">💾 Enregistrer ce nom</button><span id="bottomNameMsg"></span>
+<p><small>Ce nom s'affiche <b>juste sous « Relevé des paramètres », tout en haut de la page</b>, pour tout le monde. <b>Seul le chef</b> peut le changer : le pass chef est demandé à chaque fois.</small></p>
+</div></div>
+
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-save')">💾 7. Sauvegarde et réinitialisation des données <span id="arrow-box-save">▼</span></button><div id="box-save" class="box hidden">
+<p><small>💾 <b>Sauvegarde :</b> télécharge une copie de tous tes appareils, techniciens, relevés et paramètres.<br>🔄 <b>Réinitialisation :</b> efface tout et repart de zéro. Attention, c'est définitif.</small></p>
+<button class="green" onclick="exportData()">💾 Sauvegarder (télécharger une copie)</button>
+<button onclick="document.getElementById('importFile').click()">📂 Restaurer une sauvegarde</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<button class="danger" onclick="resetAllData()">🗑️ Réinitialiser toutes les données</button><span id="saveDataMsg"></span>
+<hr><h3>🔄 Synchronisation entre appareils</h3>
+<p><small>Le contenu est caché et verrouillé. Clique pour l'ouvrir avec le mot de passe du chef mécanicien.</small></p>
+<button type="button" class="ghost" onclick="showCarnetSync()">Voir la synchronisation</button>
+<div id="carnetSyncPanel" class="box hidden" style="margin-top:12px">
+<p><small>Ne touche pas à ce code si la synchro marche déjà.</small></p>
+<p><small id="carnetSyncState">Synchro : désactivée</small></p>
+<textarea id="fbConfigCarnet" rows="4" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--txt)" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+<div><button type="button" class="green" onclick="saveCarnetSync()">Activer la synchro</button><button type="button" class="ghost" onclick="disableCarnetSync()">Désactiver</button><button type="button" onclick="pushCarnetNow()">Envoyer mes données vers le cloud maintenant</button></div>
+<button type="button" class="ghost" onclick="document.getElementById('carnetSyncPanel').classList.add('hidden')">Cacher la synchronisation</button><br><button type="button" class="danger" onclick="if(confirm('Effacer CET appareil sans mot de passe ?')){localStorage.clear();location.reload();}">Effacer CET appareil sans mot de passe (tablette bloquée)</button>
 </div>
-<header><div class="header-left"><h1>📦 Gestion de stock <span id="headerUserName" style="font-size:16px;font-weight:600;color:#cbd5e1;margin-left:10px"></span></h1><small>Consommables • Pièces de rechange • Multi-magasins</small></div><div class="header-center"><div id="companyNameDisplay">Société / Navire</div></div><div class="header-right"><div id="headerDateTime">—</div><button class="secondary" id="themeToggle" onclick="toggleTheme()">🌙 Mode sombre</button></div></header>
-<nav id="nav">
-<button class="active" data-page="dashboard">Tableau de bord</button><button data-page="articles">Articles</button><button data-page="movements">Entrées / Sorties</button><button data-page="transfers">Transferts</button><button data-page="stores">Magasins</button><button data-page="labels">Étiquettes</button><button data-page="history">Historique</button><button data-page="settings">Paramètres</button>
-</nav>
-<main>
-<section id="dashboard" class="page active"><h2>Tableau de bord</h2><div class="cards" id="metrics"></div><div id="dashboardValueDetail" class="panel hidden" style="margin-bottom:14px"></div><div class="panel"><h3>Recherche tous les magasins</h3><div class="row"><input id="storeSearchAll" placeholder="Rechercher code, désignation, catégorie, référence ou magasin..." oninput="searchDashboardArticles()"></div><div id="storeSearchResults" style="margin-top:10px"></div></div><div class="panel"><h3>Alertes de stock</h3><div id="alerts" class="muted">Aucune alerte.</div></div><div class="panel admin-only" id="adminMovementNotifications" style="margin-top:14px"><div class="row" style="align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">🔔 Notifications des mouvements du personnel</h3><div class="small" id="notificationSummary">Aucune notification.</div></div><div class="actions" style="margin:0"><button class="secondary" style="flex:0 0 auto" onclick="markMovementNotificationsRead()">Tout marquer comme lu</button><button class="danger" style="flex:0 0 auto" onclick="deleteAllMovementNotifications()">Tout supprimer</button></div></div><div id="movementNotificationsList" style="margin-top:10px"></div></div></section>
-<section id="articles" class="page"><h2>Articles</h2><div class="panel"><h3 id="articleFormTitle">Ajouter un article</h3><input type="hidden" id="articleId"><div class="grid">
-<div><label>Code article *</label><input id="aCode" placeholder="Ex. MP ou ELEC"></div><div><label>Désignation *</label><input id="aName" placeholder="Ex. Contacteur 24 V"></div>
-<div><label>Marque</label><input id="aCategory" placeholder="Ex. Schneider, Siemens..."></div><div><label>Référence</label><input id="aRef"></div>
-<div><label>Unité</label><select id="aUnit"><option>pièce</option><option>boîte</option><option>mètre</option><option>litre</option><option>kg</option><option>paire</option><option>rouleau</option><option>lot</option></select></div>
-<div><label>Magasin</label><select id="aStore"></select></div><div><label>Emplacement</label><input id="aLocation" placeholder="Rayon A / Étagère 2 / Casier 4"></div>
-<div><label>Stock initial</label><input id="aInitial" type="number" min="0" step="any" value="0"></div><div><label>Stock minimum</label><input id="aMin" type="number" min="0" step="any" value="0"></div>
-<div><label>Prix unitaire (MGA)</label><input id="aPrice" type="number" min="0" step="any" value="0"></div><div><label>Notes</label><input id="aNotes"></div>
-</div><div class="actions"><button onclick="saveArticle()">Enregistrer l'article</button><button class="secondary" onclick="resetArticle()">Effacer</button></div><p class="small">Le stock initial est enregistré comme une entrée d'ouverture dans l'historique.</p></div>
-<div class="row" style="margin-top:16px"><input id="articleSearch" placeholder="Rechercher code, désignation, catégorie..." oninput="renderArticles()"></div><div class="tablewrap" id="articleTable"></div></section>
-<section id="movements" class="page"><h2>Entrées et sorties</h2><div class="panel"><div class="grid"><div><label>Type de mouvement</label><select id="mType"><option value="in">Entrée</option><option value="out">Sortie</option></select></div><div><label>Article</label><select id="mArticle"></select></div><div><label>Magasin</label><select id="mStore"></select></div><div><label>Quantité *</label><input id="mQty" type="number" min="0.001" step="any"></div><div><label>Date et heure du mouvement</label><input id="mDate" type="datetime-local" step="1"></div><div><label>Exécutant (automatique)</label><input id="mPerson" placeholder="Nom du compte connecté" readonly></div><div><label>Fournisseur / Destinataire</label><input id="mParty"></div><div><label>Bon / Référence</label><input id="mDoc"></div><div><label>Prix unitaire (MGA)</label><input id="mPrice" type="number" min="0" step="any"></div></div><label>Motif / commentaire</label><input id="mNote" placeholder="Réception, utilisation, maintenance..."><div class="actions"><button onclick="saveMovement()">Valider le mouvement</button></div><p class="small">Une sortie supérieure au stock disponible est refusée.</p></div></section>
-<section id="transfers" class="page"><h2>Transfert entre magasins</h2><div class="panel"><div class="grid"><div><label>Article</label><select id="tArticle"></select></div><div><label>Magasin de départ</label><select id="tFrom"></select></div><div><label>Magasin d'arrivée</label><select id="tTo"></select></div><div><label>Quantité</label><input id="tQty" type="number" min="0.001" step="any"></div><div><label>Date et heure du transfert</label><input id="tDate" type="datetime-local" step="1"></div><div><label>Référence / motif</label><input id="tNote"></div></div><div class="actions"><button onclick="saveTransfer()">Valider l'envoi du transfert</button></div><p class="small">Le personnel valide le transfert en une seule étape : le stock est immédiatement débité du magasin de départ et crédité au magasin d'arrivée, puis synchronisé sur les autres appareils.</p></div><div class="panel" style="margin-top:14px"><h3>Réceptions et suivi des transferts</h3><div id="transferTable"></div></div></section>
-<section id="stores" class="page"><h2>Magasins et emplacements</h2><div class="panel" style="margin-bottom:14px"><h3>Rechercher un magasin</h3><select id="storeArticleFilter" onchange="if(this.value)openStore(this.value);else closeStoreDetail()"><option value="">Choisir un magasin...</option></select><div class="small">Sélectionnez un magasin pour consulter ses articles et son stock.</div></div><div id="storeDetail" class="panel hidden" style="display:none;margin-bottom:14px"></div><div class="panel admin-only"><h3>Ajouter un magasin</h3><div class="row"><input id="storeName" placeholder="Nom du magasin"><input id="storeDesc" placeholder="Description / responsable"><button onclick="addStore()">Ajouter</button></div></div><div class="tablewrap" id="storeTable"></div></section>
-<section id="labels" class="page"><h2>Étiquettes</h2><div class="panel"><div class="grid"><div><label>Choisir un article</label><select id="labelArticle" onchange="renderLabel()"></select></div><div><label>Type d’étiquette</label><select id="labelFormat" onchange="renderLabel()"><option value="barcode">Code-barres</option><option value="qr">QR code</option></select></div></div><div id="printArea"><div class="labelprint" id="labelPreview">Sélectionnez un article</div></div><div class="actions"><button onclick="window.print()">Imprimer l'étiquette</button></div><p class="small">Choisissez un article puis le format souhaité. Chaque étiquette affiche le code, la désignation, la marque et la référence.</p></div></section>
-<section id="history" class="page"><h2>Historique des mouvements</h2><div class="row"><select id="historyFilter" onchange="renderHistory()"><option value="">Tous les mouvements</option><option value="in">Entrées (hors transferts)</option><option value="out">Sorties (hors transferts)</option><option value="transfer_sent">Transferts envoyés</option><option value="transfer_received">Transferts réceptionnés</option><option value="opening">Stocks initiaux</option></select><input id="historySearch" placeholder="Rechercher article, magasin, référence..." oninput="renderHistory()"></div><div class="tablewrap" id="historyTable"></div></section>
-<section id="settings" class="page"><h2>Paramètres et sécurité</h2><div class="panel admin-only"><h3>Nom de la société ou du navire</h3><p class="small">Ce nom s’affiche au milieu de l’en-tête, sur tous les appareils après synchronisation.</p><div class="grid"><div><label>Nom de la société ou du navire</label><input id="companyNameInput" placeholder="Ex. MV Example / Société Example"></div></div><div class="actions"><button onclick="saveCompanyName()">Enregistrer le nom de la société / navire</button></div></div><div class="panel"><h3>Sauvegarde et session</h3><div class="actions"><button class="secondary admin-only" onclick="exportData()">Exporter sauvegarde</button><button class="secondary admin-only" onclick="document.getElementById('importFile').click()">Restaurer</button><button class="danger" onclick="lockApp()">Déconnexion</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div><p class="small">Exporter télécharge une sauvegarde JSON. Restaurer recharge une sauvegarde. Déconnexion verrouille l’application.</p></div><div class="panel admin-only" style="margin:14px 0"><h3>Sauvegarde de l’historique</h3><h3>Gestion de l’historique (administrateur)</h3><p class="small">Avant chaque vidage, une sauvegarde JSON est téléchargée et les mouvements sont archivés dans l’application. Cette rubrique est réservée à l’administrateur et se trouve dans Paramètres. Les mouvements archivés restent comptabilisés dans les stocks, même s’ils ne figurent plus dans l’historique affiché.</p><div class="grid"><div><label>Type de mouvements à vider</label><select id="historyClearType"><option value="all">Tous les mouvements</option><option value="in">Entrées (hors transferts)</option><option value="out">Sorties (hors transferts)</option><option value="transfer_sent">Transferts envoyés</option><option value="transfer_received">Transferts réceptionnés</option><option value="opening">Stocks initiaux</option></select></div><div><label>Du (facultatif)</label><input id="historyClearFrom" type="date"></div><div><label>Au (facultatif)</label><input id="historyClearTo" type="date"></div></div><div class="actions"><button class="danger" onclick="archiveHistory()">Sauvegarder puis vider l’historique sélectionné</button></div><h4>Sauvegardes de l’historique</h4><div id="historyArchivesList" class="small">Aucune sauvegarde.</div></div><div class="panel admin-only"><h3>Personnel autorisé</h3><p class="small">Seul l’administrateur principal peut créer et gérer les comptes. Les comptes sont enregistrés dans Supabase et disponibles sur les autres appareils.</p><div class="grid"><div><label>Identifiant du personnel</label><input id="staffUsername" autocomplete="off" placeholder="Ex. JEAN"></div><div><label>Nom et prénom</label><input id="staffName" placeholder="Nom complet"></div><div><label>Mot de passe (6 caractères minimum)</label><input id="staffPassword" type="password" autocomplete="new-password"></div></div><label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="staffCanViewPrices" type="checkbox" style="width:auto"> Autoriser ce personnel à consulter les prix unitaires uniquement (sans les valeurs totales)</label><div class="actions"><button onclick="addStaffUser()">Autoriser ce personnel</button></div><div id="staffList"></div></div><div id="staffPasswordPanel" class="panel staff-only hidden"><h3>Changer mon mot de passe</h3><p class="small">Choisissez votre nouveau mot de passe (6 caractères minimum). Ce changement sera valable sur tous vos appareils.</p><div class="grid"><div><label>Mot de passe actuel</label><input id="staffOldPass" type="password" autocomplete="current-password"></div><div><label>Nouveau mot de passe</label><input id="staffNewPass" type="password" autocomplete="new-password" minlength="6"></div><div><label>Confirmer le nouveau mot de passe</label><input id="staffConfirmPass" type="password" autocomplete="new-password" minlength="6"></div></div><div class="actions"><button onclick="changeStaffPassword()">Modifier mon mot de passe</button></div></div><div class="panel admin-only"><h3>Devise d’affichage</h3><div class="grid"><div><label>Devise utilisée pour les prix et les valeurs du stock</label><select id="currencySelect" onchange="changeCurrency()"><option value="MGA">Ar — Ariary malgache</option></select></div><div><label>État du taux de change</label><div id="currencyStatus" class="small">Les taux seront actualisés avec Internet.</div></div></div><p class="small">Les prix sont conservés en MGA dans la base de données. La conversion concerne l’affichage et les nouveaux prix saisis. Taux indicatifs issus de ExchangeRate.fun, actualisés environ chaque heure, et pouvant différer du taux appliqué par une banque.</p><div class="actions"><button class="secondary" onclick="refreshExchangeRates(true)">Actualiser les taux</button></div></div><div class="panel admin-only"><h3>Changer le mot de passe administrateur</h3><div class="grid"><div><label>Mot de passe actuel</label><input id="oldPass" type="password"></div><div><label>Nouveau mot de passe</label><input id="newPass" type="password"></div><div><label>Confirmer le nouveau mot de passe</label><input id="confirmPass" type="password"></div></div><div class="actions"><button onclick="changePassword()">Modifier le mot de passe</button></div></div><div class="panel admin-only" style="margin-top:14px"><h3>Données et sauvegarde locale</h3><p class="muted">Une copie de travail reste conservée dans ce navigateur. Les comptes du personnel sont synchronisés avec Supabase. Les données de stock sont synchronisées automatiquement par les comptes actifs autorisés (administrateur et personnel). Exportez régulièrement une sauvegarde JSON.</p><button id="resetStockButton" type="button" class="danger" onclick="if(typeof window.resetAllStockData==='function'){window.resetAllStockData().catch(e=>{console.error(e);alert('Erreur pendant la réinitialisation : '+(e.message||e));});}else{alert('La fonction de réinitialisation n’est pas encore chargée. Actualisez la page puis réessayez.');}">Réinitialiser toutes les données</button></div><div id="cloudSyncStatus" class="notice">Synchronisation Supabase : en attente de connexion administrateur.</div><div class="actions admin-only"><button class="secondary" onclick="window.stockCloudSyncNow&&window.stockCloudSyncNow()">Synchroniser maintenant</button></div><p class="small">Les comptes du personnel sont synchronisés via Supabase et peuvent se connecter sur les appareils autorisés. Les données de stock continuent d’être synchronisées par le compte administrateur. Évitez que deux administrateurs modifient les stocks simultanément : la dernière sauvegarde peut remplacer la précédente.</p></section>
-</main><footer>Gestion de stock by Narivelo 2026</footer>
+</div></div>
+
+<div class="card"><button class="toggle-btn" onclick="toggleBox('box-reports')">📄 8. Rapports de fin de quart (PDF) <span id="arrow-box-reports">▼</span></button><div id="box-reports" class="box hidden">
+<p><small>Pour chaque quart, l'appli prend <b>le nom du technicien en service en haut</b>, regarde <b>ses relevés à lui, pendant ses heures à lui</b> (rubrique Relevé), et en fait un rapport PDF enregistré ici. <b>Pas de graphe.</b> Dans le PDF : <b>seulement les feuilles qui ont des écritures</b> — les feuilles vierges sont laissées de côté. Le fichier PDF s'appelle : <b>NomDuTechnicien_AAAA-MM-JJ_HHhMM</b> (ex : Rakoto_2026-12-02_14h32). Le rapport se crée 5 minutes avant la fin du quart, ou dès que l'appli voit que le quart est terminé.</small></p>
+<button class="orange" onclick="manualEndReport()">📄 Générer le rapport du quart en cours</button> <span id="reportMsg"></span>
+<div id="endReportsList" style="margin-top:10px"></div>
+</div></div>
+
+<div id="reportPrintView" style="display:none;border:2px solid #1d4ed8;border-radius:10px;padding:14px;margin:10px 0;background:#fff">
+<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="green" onclick="printEndReport()">🖨️ Enregistrer en PDF</button><button class="ghost" onclick="closeEndReport()">Fermer</button></div>
+<div id="reportPrintContent"></div>
+</div>
+
+<div class="card no-print"><button onclick="window.print()">🖨️ Imprimer / PDF</button> <button class="danger" onclick="clearShift()">Effacer le quart en cours</button></div>
+</div>
+<div id="chefPwModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center">
+<div style="background:#fff;padding:18px;border-radius:12px;max-width:360px;width:92%;box-shadow:0 10px 30px rgba(0,0,0,.35)">
+<h3 id="chefPwModalTitle" style="margin-top:0">🔐 Mot de passe du chef mécanicien</h3>
+<p id="chefPwModalText" style="margin:6px 0"></p>
+<div style="display:flex;gap:6px"><input id="chefPwModalInput" type="password" placeholder="Pass chef" autocomplete="off" style="flex:1"><button type="button" class="mini" onclick="toggleChefPwModalEye()" title="Afficher / masquer">👁️</button></div>
+<p id="chefPwModalErr" style="color:#c00;min-height:1.2em;margin:6px 0"></p>
+<div style="display:flex;gap:8px"><button class="orange" onclick="chefPwModalOk()">OK</button><button class="ghost" onclick="chefPwModalCancel()">Annuler</button></div>
+</div>
+</div>
+<style>
+@media print {
+  body * { visibility: hidden; }
+  #reportPrintView, #reportPrintView * { visibility: visible; }
+  #reportPrintView { display: block !important; position: absolute; left: 0; top: 0; width: 100%; border: none !important; margin: 0 !important; }
+  #reportPrintView .no-print { display: none !important; }
+}
+</style>
 <script>
-const DBKEY='stock_manager_v1';
-let db={stores:[{id:'s1',name:'Magasin principal',desc:'Magasin général'}],articles:[],moves:[],transfers:[],historyArchives:[],notifications:[],passwordHash:null,users:[]};
-let currentUser=null;
-const isAdmin=()=>currentUser?.role==='admin';
-const canViewPrices=()=>isAdmin()||currentUser?.canViewPrices===true;
-const currentUserName=()=>currentUser?.name||currentUser?.username||'';
-function requireAdmin(){if(!isAdmin()){alert('Cette action est réservée à l’administrateur.');return false}return true}
-function applyPermissions(){document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin()));document.querySelectorAll('.staff-only').forEach(el=>el.classList.toggle('hidden',!(currentUser&&currentUser.role==='staff')));const settingsNav=document.querySelector('nav button[data-page="settings"]');if(settingsNav)settingsNav.classList.toggle('hidden',!currentUser);['aPrice','mPrice'].forEach(id=>{const el=$(id);if(el){const wrap=el.closest('div');if(wrap)wrap.classList.toggle('hidden',!isAdmin())}});$('mPerson').value=currentUserName();$('mPerson').readOnly=true;}
-const $=id=>document.getElementById(id);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const today=()=>new Date().toISOString().slice(0,10);
-const num=n=>Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:3});
-const CURRENCY_CACHE_KEY='gestion_stock_exchange_rates_v1';
-const CURRENCY_NAMES={MGA:'Ariary malgache',USD:'Dollar américain',EUR:'Euro',GBP:'Livre sterling',JPY:'Yen japonais',CNY:'Yuan chinois',CHF:'Franc suisse',CAD:'Dollar canadien',AUD:'Dollar australien',NZD:'Dollar néo-zélandais',SGD:'Dollar de Singapour',HKD:'Dollar de Hong Kong',INR:'Roupie indienne',AED:'Dirham des Émirats',SAR:'Riyal saoudien',ZAR:'Rand sud-africain',MUR:'Roupie mauricienne',KES:'Shilling kényan',TZS:'Shilling tanzanien',UGX:'Shilling ougandais',RWF:'Franc rwandais',XOF:'Franc CFA (UEMOA)',XAF:'Franc CFA (CEMAC)',KMF:'Franc comorien',MZN:'Metical mozambicain',BRL:'Réal brésilien',MXN:'Peso mexicain',ARS:'Peso argentin',CLP:'Peso chilien',COP:'Peso colombien',PEN:'Sol péruvien',THB:'Baht thaïlandais',MYR:'Ringgit malaisien',IDR:'Roupie indonésienne',PHP:'Peso philippin',KRW:'Won sud-coréen',VND:'Dong vietnamien',TRY:'Livre turque',PLN:'Zloty polonais',SEK:'Couronne suédoise',NOK:'Couronne norvégienne',DKK:'Couronne danoise',CZK:'Couronne tchèque',HUF:'Forint hongrois',RON:'Leu roumain',UAH:'Hryvnia ukrainienne',EGP:'Livre égyptienne',NGN:'Naira nigérian',GHS:'Cedi ghanéen',MAD:'Dirham marocain',TND:'Dinar tunisien',DZD:'Dinar algérien',BWP:'Pula botswanais',ETB:'Birr éthiopien',PKR:'Roupie pakistanaise',BDT:'Taka bangladais',NPR:'Roupie népalaise',LKR:'Roupie sri-lankaise',QAR:'Riyal qatari',KWD:'Dinar koweïtien',BHD:'Dinar bahreïni',OMR:'Rial omanais',ILS:'Nouveau shekel israélien'};
-let exchangeRates={USD:1},exchangeRateDate='',exchangeRatesLoaded=false;
-const currentCurrency=()=>db.currency||'MGA';
-function currencyRate(code){if(code==='USD')return 1;return Number(exchangeRates[code])||0}
-function convertCurrency(amount,from,to){const n=Number(amount)||0;if(from===to)return n;const a=currencyRate(from),b=currencyRate(to);return a>0&&b>0?n*b/a:n}
-function currencySymbol(code){return code==='MGA'?'Ar':code}
-function money(n){const value=convertCurrency(n,'MGA',currentCurrency());return num(value)+' '+currencySymbol(currentCurrency())}
-function currencyLabel(){return currencySymbol(currentCurrency())+' — '+(CURRENCY_NAMES[currentCurrency()]||currentCurrency())}
-function renderCurrencyOptions(){const sel=$('currencySelect');if(!sel)return;const codes=Object.keys(exchangeRates).filter(c=>/^[A-Z]{3}$/.test(c)&&currencyRate(c)>0);if(!codes.includes('MGA'))codes.push('MGA');const priority=['MGA','EUR','USD','GBP','CHF','CAD','AUD','JPY','CNY','INR','MUR','ZAR','AED','SAR','XOF','XAF','KMF','KES','TZS','UGX','RWF','MZN','NGN','GHS','MAD','TND','BRL','MXN','SGD','HKD','NZD','THB','MYR','IDR','PHP','KRW','VND','TRY','PLN','SEK','NOK','DKK'];codes.sort((a,b)=>{const ia=priority.indexOf(a),ib=priority.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b)});sel.innerHTML=codes.map(c=>`<option value="${c}">${currencySymbol(c)} — ${esc(CURRENCY_NAMES[c]||c)}</option>`).join('');sel.value=currentCurrency();if(!sel.value)sel.value='MGA';}
-function updateCurrencyLabels(){
- const symbol=currencySymbol(currentCurrency());
- document.querySelectorAll('label').forEach(l=>{if(/^Prix unitaire(?: \([A-Z]{3}\)| \([^)]*\))?$/.test(l.textContent.trim()))l.textContent='Prix unitaire ('+symbol+')'});
- document.querySelectorAll('th').forEach(th=>{const t=th.textContent.trim();if(/^Prix unitaire(?: \([A-Z]{3}\)| \([^)]*\))?$/.test(t))th.textContent='Prix unitaire ('+symbol+')';else if(/^Valeur du stock(?: \([A-Z]{3}\)| \([^)]*\))?$/.test(t))th.textContent='Valeur du stock ('+symbol+')'});
- const f=$('footerCurrency');if(f)f.textContent=symbol;
- const st=$('currencyStatus');if(st)st.textContent=exchangeRatesLoaded?'Taux actualisés : '+(exchangeRateDate||'date non fournie')+'. Conversion en ligne disponible.':(exchangeRateDate?'Hors ligne — dernier taux enregistré : '+exchangeRateDate+'.':'Hors ligne — seule la devise Ar est disponible tant qu’aucun taux n’a été chargé.');
+let PARAMS=JSON.parse(localStorage.getItem("cq_params")||"null")||[["tours","Tours moteur (tr/min)"],["ed_basse","Temp eau douce basse (°C)"],["ed_haute","Temp eau douce haute (°C)"],["t_huile","Temp huile (°C)"],["p_huile","Pression huile (bar)"],["p_mer","Pression eau de mer (bar)"],["t_mer","Temp eau de mer (°C)"]];
+let devices=JSON.parse(localStorage.getItem("cq_devices")||"[]");
+let releves=JSON.parse(localStorage.getItem("cq_releves")||"[]");
+let techs=JSON.parse(localStorage.getItem("cq_techs")||"[]");
+let selected=null, editing=null, editingTech=-1, editingParam=null, currentShift=null;
+function techName(x){return typeof x==="string"?x:x.name;}
+function techPw(x){return "";}
+function findTech(n){return techs.findIndex(x=>techName(x)===n);}
+function chefPwGet(){try{return localStorage.getItem("cq_chef_pw")||"";}catch(e){return "";}}
+function updateChefPwState(){ try{ var el=document.getElementById("chefPwState"); if(el) el.textContent = chefPwGet() ? "Pass chef : défini ✅" : "Pass chef : non défini"; }catch(e){} }
+function chefPwSet(v){try{localStorage.setItem("cq_chef_pw",v);}catch(e){} try{if(window.__pushCloud)window.__pushCloud();}catch(e){} try{updateChefPwState();}catch(e){} }
+function bottomNameGet(){try{return localStorage.getItem("cq_bottom_name")||"";}catch(e){return "";}}
+function bottomNameSet(v){try{localStorage.setItem("cq_bottom_name",v);}catch(e){} try{if(window.__pushCloud)window.__pushCloud();}catch(e){} renderBottomName();}
+function renderBottomName(){
+  var name=bottomNameGet().trim();
+  var el=document.getElementById("bottomNameText");
+  if(el) el.innerHTML = name ? "🚢 <b>"+name.replace(/</g,"&lt;")+"</b>" : "<small>Nom du navire / société : non défini — seul le chef peut le changer dans sa rubrique.</small>";
+  var inp=document.getElementById("bottomNameInput");
+  if(inp && document.activeElement!==inp) inp.value=name;
 }
-async function refreshExchangeRates(force=false){try{const response=await fetch('https://api.exchangerate.fun/latest?base=USD',{cache:force?'no-store':'default'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();const rates=data.rates||{};if(!Number(rates.MGA)||!Number(rates.EUR)||!Number(rates.USD))throw Error('Taux incomplets');exchangeRates={USD:1,...rates};exchangeRateDate=data.date||new Date().toISOString().slice(0,10);exchangeRatesLoaded=true;localStorage.setItem(CURRENCY_CACHE_KEY,JSON.stringify({rates:exchangeRates,date:exchangeRateDate,savedAt:Date.now()}));renderCurrencyOptions();updateCurrencyLabels();renderAll();return true}catch(e){exchangeRatesLoaded=false;try{const cached=JSON.parse(localStorage.getItem(CURRENCY_CACHE_KEY)||'null');if(cached&&cached.rates&&Number(cached.rates.MGA)){exchangeRates=cached.rates;exchangeRateDate=cached.date||'';renderCurrencyOptions()}}catch(_){}updateCurrencyLabels();return false}}
-function changeCurrency(){if(!requireAdmin())return;const next=$('currencySelect').value||'MGA',old=currentCurrency();if(next!==old){for(const id of ['aPrice','mPrice']){const field=$(id);if(field&&field.value!=='')field.value=String(convertCurrency(field.value,old,next));}db.currency=next;persist();}updateCurrencyLabels();renderAll();}
-try{const cached=JSON.parse(localStorage.getItem(CURRENCY_CACHE_KEY)||'null');if(cached&&cached.rates&&Number(cached.rates.MGA)){exchangeRates=cached.rates;exchangeRateDate=cached.date||''}}catch(e){}
-const money_UNUSED=null;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const x=JSON.parse(localStorage.getItem(DBKEY));if(x)db={...db,...x};if(!Array.isArray(db.transfers))db.transfers=[];if(!Array.isArray(db.historyArchives))db.historyArchives=[];if(!Array.isArray(db.notifications))db.notifications=[];if(!Array.isArray(db.users))db.users=[];if(db.passwordHash&&!db.users.some(u=>u.role==='admin'))db.users.unshift({id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:db.passwordHash});}catch(e){db.transfers=[];db.users=[]}if(currentCurrency()!=='MGA'&&!currencyRate(currentCurrency()))db.currency='MGA';renderCurrencyOptions();updateCurrencyLabels()}
-function persist(){localStorage.setItem(DBKEY,JSON.stringify(db));if(window.stockCloudQueue)window.stockCloudQueue(db)}
-
-async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function enterApp(){const username=$('usernameInput').value.trim().toUpperCase(),p=$('passwordInput').value;if(!username||!p){$('loginError').textContent='Saisissez votre identifiant et votre mot de passe.';return}if(!db.users.length&&!db.passwordHash){if(username!=='ADMIN'||p.length<4){$('loginError').textContent='Première utilisation : utilisez ADMIN et un mot de passe administrateur d’au moins 4 caractères.';return}const h=await hash(p);db.passwordHash=h;db.users=[{id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:h}];persist()}let user=db.users.find(u=>String(u.username||'').toUpperCase()===username&&u.active!==false);if(!user&&username==='ADMIN'&&db.passwordHash){user={id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:db.passwordHash};db.users.unshift(user)}if(!user||await hash(p)!==user.passwordHash){$('loginError').textContent='Identifiant ou mot de passe incorrect, ou compte désactivé.';return}currentUser=user;$('mPerson').value=currentUserName();$('headerUserName').textContent='— '+currentUserName();$('login').classList.add('hidden');renderCurrencyOptions();updateCurrencyLabels();applyPermissions();renderAll();if(isAdmin())refreshExchangeRates()}
-function lockApp(){currentUser=null;$('headerUserName').textContent='';$('passwordInput').value='';$('usernameInput').value='';$('loginError').textContent='';document.querySelectorAll('.admin-only').forEach(el=>el.classList.add('hidden'));$('login').classList.remove('hidden')}
-function nav(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');renderAll()})}
-function stock(articleId,storeId){const archived=(db.historyArchives||[]).flatMap(a=>Array.isArray(a.moves)?a.moves:[]);return [...db.moves,...archived].filter(m=>m.articleId===articleId&&(!storeId||m.storeId===storeId)).reduce((s,m)=>s+(m.type==='in'||m.type==='opening'?Number(m.qty)||0:m.type==='out'?-(Number(m.qty)||0):0),0)}
-function articleStoreStocks(articleId){return sortedStores().map(st=>({store:st,qty:stock(articleId,st.id)})).filter(x=>x.qty!==0)}
-function articleInTransit(articleId){return (db.transfers||[]).filter(t=>t.articleId===articleId&&t.status==='pending').reduce((n,t)=>n+(Number(t.qty)||0),0)}
-function articlePhysicalTotal(articleId){return stock(articleId)}
-function articleTotalIncludingTransit(articleId){return articlePhysicalTotal(articleId)+articleInTransit(articleId)}
-function storeName(id){return db.stores.find(s=>s.id===id)?.name||'Magasin supprimé'}
-function articlesInStore(id){return db.articles.filter(a=>a.storeId===id||db.moves.some(m=>m.articleId===a.id&&m.storeId===id))}
-function sortedStores(){return [...db.stores].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'fr',{numeric:true,sensitivity:'base'}))}
-function sortedArticlesByCode(items){return [...items].sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'fr',{numeric:true,sensitivity:'base'}))}
-function articleName(id){return db.articles.find(a=>a.id===id)?.name||'Article supprimé'}
-function addMove(m){db.moves.unshift({id:uid(),date:today(),...m});persist()}
-function fillSelect(id,items,placeholder){const el=$(id);if(!el)return;const old=el.value;el.innerHTML=(placeholder?`<option value="">${esc(placeholder)}</option>`:'')+items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if(items.some(x=>x.id===old))el.value=old}
-function refreshSelects(){const stores=sortedStores();fillSelect('aStore',stores);fillSelect('mStore',stores);fillSelect('tFrom',stores);fillSelect('tTo',stores);fillSelect('storeArticleFilter',stores,'Choisir un magasin...');const arts=sortedArticlesByCode(db.articles).map(a=>({id:a.id,name:a.code+' — '+a.name}));['mArticle','tArticle','labelArticle'].forEach(id=>fillSelect(id,arts,'Choisir un article'))}
-function resetArticle(){['articleId','aCode','aName','aCategory','aRef','aLocation','aNotes'].forEach(id=>$(id).value='');$('aInitial').value=0;$('aMin').value=0;$('aPrice').value=0;$('articleFormTitle').textContent='Ajouter un article'}
-function saveArticle(){const id=$('articleId').value;if(id&&!requireAdmin())return;const enteredCode=$('aCode').value.trim(),code=enteredCode?(enteredCode.endsWith('.')?enteredCode:enteredCode+'.'):'',name=$('aName').value.trim();if(!code||!name){alert('Le code et la désignation sont obligatoires.');return}const previous=id?db.articles.find(x=>x.id===id):null;const a={...(previous||{}),id:id||uid(),code,name,category:$('aCategory').value,ref:$('aRef').value,unit:$('aUnit').value,storeId:$('aStore').value||db.stores[0]?.id,location:$('aLocation').value,min:Number($('aMin').value)||0,price:isAdmin()?convertCurrency(Number($('aPrice').value)||0,currentCurrency(),'MGA'):(previous?Number(previous.price)||0:0),notes:$('aNotes').value};if(id){db.articles[db.articles.findIndex(x=>x.id===id)]=a}else{db.articles.push(a);const q=Number($('aInitial').value)||0;if(q>0)addMove({type:'opening',articleId:a.id,storeId:a.storeId,qty:q,price:a.price,person:currentUserName(),note:'Stock initial'})}persist();resetArticle();renderAll();alert('Article enregistré.')}
-function editArticle(id){if(!requireAdmin())return;const a=db.articles.find(x=>x.id===id);if(!a)return;$('articleId').value=a.id;$('aCode').value=a.code;$('aName').value=a.name;$('aCategory').value=a.category;$('aRef').value=a.ref;$('aUnit').value=a.unit;$('aStore').value=a.storeId;$('aLocation').value=a.location;$('aMin').value=a.min;$('aPrice').value=isAdmin()?convertCurrency(a.price,'MGA',currentCurrency()):'';$('aNotes').value=a.notes;$('aInitial').value=0;$('articleFormTitle').textContent='Modifier : '+a.name;window.scrollTo({top:0,behavior:'smooth'})}
-function deleteArticle(id){if(!requireAdmin())return;if(!confirm('Supprimer cet article ? Son historique sera conservé.'))return;db.articles=db.articles.filter(a=>a.id!==id);persist();renderAll()}
-function formatMovementDate(value){if(!value)return '';const s=String(value);let d;if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)){const [date,time]=s.split('T');const [y,m,day]=date.split('-').map(Number);d=new Date(y,m-1,day);return `${d.toLocaleDateString('fr-FR',{weekday:'long'})} ${String(day).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y} ${time.slice(0,8)}`}if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const [y,m,day]=s.split('-').map(Number);d=new Date(y,m-1,day);return `${d.toLocaleDateString('fr-FR',{weekday:'long'})} ${String(day).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`}return s}
-function currentDateTimeLocal(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
-function lastArticleExit(articleId,storeId){const a=db.articles.find(x=>x.id===articleId);if(a&&a.lastMovementStockBefore!==undefined&&a.lastMovementStockBefore!==null&&a.lastMovementStockBefore!=='')return {before:Number(a.lastMovementStockBefore),date:a.lastMovementDate||'',person:a.lastMovementPerson||''};if(a&&a.lastExitStockBefore!==undefined&&a.lastExitStockBefore!==null&&a.lastExitStockBefore!=='')return {before:Number(a.lastExitStockBefore),date:a.lastExitDate||'',person:''};const i=db.moves.findIndex(m=>m.articleId===articleId&&m.storeId===storeId&&(m.type==='in'||m.type==='out'||m.type==='opening')&&!m.transferId);if(i<0)return null;const m=db.moves[i];const before=m.stockBefore!==undefined&&m.stockBefore!==null&&m.stockBefore!==''&&Number.isFinite(Number(m.stockBefore))?Number(m.stockBefore):db.moves.slice(i+1).filter(x=>x.articleId===articleId&&x.storeId===storeId).reduce((v,x)=>v+(x.type==='in'||x.type==='opening'?Number(x.qty)||0:x.type==='out'?-Number(x.qty||0):0),0);return {before,date:m.date||'',person:m.person||''}}
-function renderArticles(){const q=$('articleSearch').value.trim().toLowerCase();const rows=db.articles.filter(a=>{const storeText=articleStoreStocks(a.id).map(x=>x.store.name).join(' ');return [a.code,a.name,a.category,a.ref,a.location,storeText].join(' ').toLowerCase().includes(q)}).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'fr',{numeric:true,sensitivity:'base'})||String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'}));const groups=[];rows.forEach(a=>{const key=String(a.code||'').toLocaleLowerCase('fr');let g=groups.find(x=>x.key===key);if(!g){g={key,code:a.code,items:[]};groups.push(g)}g.items.push(a)});$('articleTable').innerHTML=`<table><thead><tr><th>Code</th><th>Désignation</th><th>Emplacement</th><th>Stock total</th><th>En transit</th>${canViewPrices()?'<th>Prix unitaire</th>':''}${isAdmin()?'<th>Valeur totale</th>':''}${isAdmin()?'<th>Actions</th>':''}</tr></thead><tbody>${groups.map(g=>g.items.map((a,i)=>{const locations=articleStoreStocks(a.id),total=articleTotalIncludingTransit(a.id),physical=articlePhysicalTotal(a.id),transit=articleInTransit(a.id),low=physical<=a.min;const distribution=locations.map(x=>`<div>${esc(x.store.name)} : <b>${num(x.qty)} ${esc(a.unit)}</b></div>`).join('')||'<span class="muted">Aucun stock en magasin</span>';return `<tr>${i===0?`<td rowspan="${g.items.length}" style="vertical-align:top;background:var(--panel);font-weight:700">${esc(g.code)}</td>`:''}<td>${esc(a.name)}<br><span class="muted">${esc(a.category||'')} • ${esc(a.ref||'')}</span></td><td>${distribution}</td><td class="${low?'low':'ok'}"><b>${num(total)} ${esc(a.unit)}</b></td><td>${transit?num(transit)+' '+esc(a.unit):'—'}</td>${canViewPrices()?`<td>${money(a.price)}</td>`:''}${isAdmin()?`<td><b>${money(physical*a.price)}</b></td>`:''}${isAdmin()?`<td><button class="secondary" onclick="editArticle('${a.id}')">Modifier</button> <button class="danger" onclick="deleteArticle('${a.id}')">Supprimer</button></td>`:''}</tr>`}).join('')).join('')||`<tr><td colspan="${(canViewPrices()?1:0)+(isAdmin()?1:0)+6}">Aucun article enregistré.</td></tr>`}</tbody></table>`}
-function addAdminMovementNotification(kind, details){
- if(!currentUser || currentUser.role!=='staff') return;
- if(!Array.isArray(db.notifications)) db.notifications=[];
- db.notifications.unshift({id:uid(),kind,staff:currentUserName(),article:details.article||'',qty:Number(details.qty)||0,unit:details.unit||'',store:details.store||'',destination:details.destination||'',note:details.note||'',createdAt:new Date().toISOString(),readAt:null});
- db.notifications=db.notifications.slice(0,100);
+async function saveBottomName(){
+  var inp=document.getElementById("bottomNameInput");
+  var msg=document.getElementById("bottomNameMsg");
+  var v=inp ? inp.value.trim() : "";
+  if(!(await askChefPw("changer le nom sous le titre"))) return;
+  bottomNameSet(v);
+  if(msg) msg.textContent = v ? " ✅ Nom sous le titre enregistré : "+v+" — le pass sera redemandé pour le prochain changement." : " ✅ Nom sous le titre effacé.";
 }
-// Envoie immédiatement les notifications du personnel vers Supabase, sans attendre le délai de sauvegarde différée.
-async function syncStaffMovementNotificationNow(){
- if(!currentUser || currentUser.role!=='staff') return false;
- if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
- cloudPending=true;
- try{
-  await cloudWrite(true);
-  return true;
- }catch(e){
-  cloudPending=true;
-  cloudStatus('ÉCHEC : notification conservée sur cet appareil, mais non envoyée à Supabase : '+(e.message||'connexion indisponible'));
-  if(window.stockCloudQueue) window.stockCloudQueue();
-  return false;
- }
+/* ---------- Rapports de fin de quart (PDF) ---------- */
+let endReports=JSON.parse(localStorage.getItem("cq_reports")||"[]");
+function saveEndReports(){localStorage.setItem("cq_reports",JSON.stringify(endReports));try{if(window.__pushCloud)window.__pushCloud();}catch(e){}}
+function minutesOf(hhmm){ if(!hhmm) return NaN; var p=String(hhmm).split(":"); return (parseInt(p[0],10)||0)*60 + (parseInt(p[1],10)||0); }
+function addDaysFr(dateStr,n){ try{ var p=String(dateStr).split("/"); var d=new Date(parseInt(p[2],10),parseInt(p[1],10)-1,parseInt(p[0],10)); d.setDate(d.getDate()+n); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(); }catch(e){ return dateStr; } }
+function shiftKeyOf(s){ return (s.name||"")+"|"+(s.date||"")+"|"+(s.start||""); }
+function shiftEndOf(s){
+  if(!s || !s.date || !s.start) return null;
+  var durH=parseDurToHours(s.dur);
+  if(!(durH>0)) return null;
+  try{
+    var parts=String(s.date).split('/');
+    var end=new Date(parseInt(parts[2],10), parseInt(parts[1],10)-1, parseInt(parts[0],10));
+    var hm=String(s.start).split(':'); end.setHours(parseInt(hm[0],10)||0, parseInt(hm[1],10)||0, 0, 0);
+    end.setMinutes(end.getMinutes()+durH*60);
+    return end;
+  }catch(e){ return null; }
 }
-function renderMovementNotifications(){
- const list=$('movementNotificationsList'),summary=$('notificationSummary');
- if(!list||!isAdmin()) return;
- const items=Array.isArray(db.notifications)?db.notifications:[];
- const unread=items.filter(n=>!n.readAt).length;
- if(summary) summary.textContent=unread+' non lue(s) • '+items.length+' notification(s) récente(s)';
- list.innerHTML=items.length?items.slice(0,50).map(n=>`<div style="padding:10px 12px;margin:7px 0;border-radius:9px;border:1px solid var(--line);background:${n.readAt?'var(--surface)':'#eef5ff'}"><div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><strong>${n.kind==='in'?'Entrée':n.kind==='out'?'Sortie':'Transfert'}</strong> — ${esc(n.staff||'Personnel')} ${n.kind==='transfer'?'a transféré':'a enregistré'} <b>${num(n.qty)} ${esc(n.unit||'')}</b> de <b>${esc(n.article||'article')}</b><div class="small">${n.kind==='transfer'?'De '+esc(n.store||'—')+' vers '+esc(n.destination||'—'):'Magasin : '+esc(n.store||'—')}${n.note?' • '+esc(n.note):''}</div><div class="small">${esc(new Date(n.createdAt||Date.now()).toLocaleString('fr-FR'))}</div></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><span class="tag">${n.readAt?'Lu':'Nouveau'}</span><button class="danger" style="flex:0 0 auto;padding:6px 10px" onclick="deleteMovementNotification('${String(n.id||'').replace(/[^a-zA-Z0-9_-]/g,'')}')">Supprimer</button></div></div></div>`).join(''):'<p class="muted">Aucun mouvement du personnel pour le moment.</p>';
+function releveInShift(r,s){
+  if(!r || r.tech!==s.name) return false;
+  var startMin=minutesOf(s.start), durH=parseDurToHours(s.dur);
+  if(!(durH>0)) return false;
+  var endMin=startMin+durH*60, rMin=minutesOf(r.time);
+  if(endMin<=1440){ return r.date===s.date && rMin>=startMin && rMin<=endMin; }
+  return (r.date===s.date && rMin>=startMin) || (r.date===addDaysFr(s.date,1) && rMin<=endMin-1440);
 }
-function markMovementNotificationsRead(){if(!requireAdmin())return;(db.notifications||[]).forEach(n=>{if(!n.readAt)n.readAt=new Date().toISOString()});persist();renderMovementNotifications();}
-async function deleteMovementNotification(id){
- if(!requireAdmin())return;
- if(!id||!confirm('Supprimer définitivement cette notification ? Cette action est irréversible.'))return;
- db.notifications=(Array.isArray(db.notifications)?db.notifications:[]).filter(n=>String(n.id)!==String(id));
- persist();renderMovementNotifications();
- try{await cloudWrite(true);cloudStatus('Notification supprimée et synchronisée.',true);}
- catch(e){cloudPending=true;cloudStatus('Notification supprimée sur cet appareil ; synchronisation en attente : '+(e.message||'connexion indisponible'));}
+/* Une ligne n'a une ecriture que si au moins une valeur ou la remarque est remplie. */
+function rowHasWriting(row){
+  if(!row) return false;
+  var vals=row.vals||{};
+  var hasVal=Object.keys(vals).some(function(k){ return String(vals[k]).trim()!==""; });
+  var hasRem=String(row.remarque||"").trim()!=="";
+  return hasVal||hasRem;
 }
-async function deleteAllMovementNotifications(){
- if(!requireAdmin())return;
- if(!Array.isArray(db.notifications)||!db.notifications.length){alert('Aucune notification à supprimer.');return}
- if(!confirm('Supprimer définitivement toutes les notifications ? Cette action est irréversible et aucune archive ne sera conservée dans l’application.'))return;
- db.notifications=[];persist();renderMovementNotifications();
- try{await cloudWrite(true);cloudStatus('Toutes les notifications ont été supprimées et synchronisées.',true);}
- catch(e){cloudPending=true;cloudStatus('Notifications supprimées sur cet appareil ; synchronisation en attente : '+(e.message||'connexion indisponible'));}
+function buildEndReport(s){
+  var end=shiftEndOf(s);
+  var endStr = end ? String(end.getHours()).padStart(2,"0")+":"+String(end.getMinutes()).padStart(2,"0") : "?";
+  var rows=releves.filter(function(r){ return releveInShift(r,s) && rowHasWriting(r); });
+  var byDev={};
+  rows.forEach(function(r){ (byDev[r.device]=byDev[r.device]||[]).push(r); });
+  var devList=devices.map(function(d){return d.name;}).filter(function(n){ return byDev[n] && byDev[n].length; });
+  Object.keys(byDev).forEach(function(n){ if(devList.indexOf(n)<0) devList.push(n); });
+  var devs=devList.map(function(n){
+    var list=byDev[n].slice().sort(function(a,b){ return minutesOf(a.time)-minutesOf(b.time); });
+    return {name:n, rows:list.map(function(r){ return {time:r.time, vals:r.vals||{}, remarque:r.remarque||""}; })};
+  }).filter(function(d){ return d.rows.some(rowHasWriting); });
+  return {id:Date.now(), key:shiftKeyOf(s), tech:s.name, date:s.date, start:s.start, end:endStr, ship:bottomNameGet(), devices:devs};
 }
-
-function syncMovementPriceFromArticle(){
- const article=db.articles.find(x=>x.id===$('mArticle').value);
- $('mPrice').value=article?String(convertCurrency(Number(article.price)||0,'MGA',currentCurrency())):'';
+function generateReportForShift(s){
+  try{
+    if(!s || !s.name) return null;
+    var key=shiftKeyOf(s);
+    if(endReports.some(function(r){ return r.key===key; })) return null;
+    var rep=buildEndReport(s);
+    if(!rep.devices.length) return null;
+    endReports.unshift(rep); saveEndReports(); renderEndReports();
+    return rep;
+  }catch(e){ return null; }
 }
-async function saveMovement(){
- const type=$('mType').value,articleId=$('mArticle').value,storeId=$('mStore').value,qty=Number($('mQty').value);
- if(!articleId||!storeId||!qty||qty<=0){alert('Choisissez un article, un magasin et une quantité valide.');return}
- const stockBefore=stock(articleId,storeId);
- if(type==='out'&&stockBefore<qty){alert('Stock insuffisant dans ce magasin. Disponible : '+num(stockBefore));return}
- const a=db.articles.find(x=>x.id===articleId);
- if(!a){alert('Article introuvable. Actualisez la liste puis réessayez.');return}
- const movementDate=currentDateTimeLocal(),person=currentUserName();
- $('mDate').value=movementDate;
- if(!person){alert('Reconnectez-vous pour enregistrer un mouvement avec un exécutant identifié.');return}
- // Le prix saisi dans le mouvement devient le prix de référence de l'article.
- const hasEnteredPrice=isAdmin()&&$('mPrice').value!=='';
- const movementPrice=hasEnteredPrice?convertCurrency(Number($('mPrice').value)||0,currentCurrency(),'MGA'):(Number(a.price)||0);
- if(hasEnteredPrice)a.price=movementPrice;
- a.lastMovementStockBefore=stockBefore;
- a.lastMovementDate=movementDate;
- a.lastMovementPerson=person;
- db.moves.unshift({id:uid(),date:movementDate,type,articleId,storeId,qty,person,party:$('mParty').value,doc:$('mDoc').value,price:movementPrice,note:$('mNote').value,stockBefore});
- addAdminMovementNotification(type,{article:articleName(articleId),qty,unit:a.unit,store:storeName(storeId),note:$('mNote').value});
- persist();
- let notificationSynced=true;
- if(currentUser?.role==='staff')notificationSynced=await syncStaffMovementNotificationNow();
- $('mQty').value='';
- $('mPerson').value=currentUserName();
- $('mParty').value='';
- $('mDoc').value='';
- $('mNote').value='';
- $('mPrice').value='';
- renderAll();
- if(currentUser?.role==='staff'&&!notificationSynced){alert('Mouvement enregistré sur cet appareil, mais la notification n’a pas pu être envoyée à Supabase. Vérifiez la connexion et le message de synchronisation.');return}
- alert('Mouvement enregistré'+(hasEnteredPrice?' ; prix unitaire de l’article mis à jour et synchronisé.':'')+(currentUser?.role==='staff'?' et notification envoyée à l’administrateur.':'.'))
+function maybeGenerateEndReport(){
+  try{
+    if(!currentShift || !currentShift.name) return;
+    var end=shiftEndOf(currentShift); if(!end) return;
+    var diff=end-new Date();
+    if(diff>5*60*1000 || diff<=0) return;
+    var rep=generateReportForShift(currentShift);
+    if(!rep) return;
+    var msg=document.getElementById("reportMsg"); if(msg) msg.textContent=" ✅ Rapport de fin de quart créé pour "+rep.tech+" ("+rep.date+") — voir rubrique 8.";
+    showEndReportToast("📄 Rapport de fin de quart créé pour "+rep.tech);
+  }catch(e){}
 }
-function saveTransfer(){const articleId=$('tArticle').value,from=$('tFrom').value,to=$('tTo').value,qty=Number($('tQty').value),executor=currentUserName();if(!executor){alert('Reconnectez-vous pour enregistrer un transfert avec un exécutant identifié.');return}if(!articleId||!from||!to||from===to||!qty||qty<=0){alert('Vérifiez article, magasins et quantité.');return}if(stock(articleId,from)<qty){alert('Stock insuffisant dans le magasin de départ.');return}if(!confirm('Confirmer le transfert immédiat de '+num(qty)+' unité(s) de '+articleName(articleId)+' de '+storeName(from)+' vers '+storeName(to)+' ?'))return;const date=currentDateTimeLocal(),ref=$('tNote').value.trim(),transferId=uid(),now=new Date().toISOString();$('tDate').value=date;db.transfers.unshift({id:transferId,articleId,fromStoreId:from,toStoreId:to,qty,date,ref,status:'received',createdAt:now,createdBy:executor,person:executor,receivedAt:now,receivedBy:executor});db.moves.unshift({id:uid(),type:'in',articleId,storeId:to,qty,date,person:executor,note:'Réception automatique du transfert depuis '+storeName(from)+(ref?' — '+ref:''),transferId});db.moves.unshift({id:uid(),type:'out',articleId,storeId:from,qty,date,person:executor,note:'Transfert immédiat vers '+storeName(to)+(ref?' — '+ref:''),transferId});addAdminMovementNotification('transfer',{article:articleName(articleId),qty,unit:db.articles.find(a=>a.id===articleId)?.unit||'',store:storeName(from),destination:storeName(to),note:ref});persist();if(currentUser?.role==='staff')syncStaffMovementNotificationNow();$('tQty').value='';$('tNote').value='';renderAll();alert('Transfert validé ! Le stock a été mis à jour immédiatement dans les deux magasins. La synchronisation vers les autres appareils est lancée automatiquement.')}
-function receiveTransfer(id){const t=db.transfers.find(x=>x.id===id);if(!t||t.status!=='pending')return;if(db.moves.some(m=>m.transferId===id&&m.type==='in')){t.status='received';t.receivedAt=t.receivedAt||new Date().toISOString();persist();renderAll();return}if(!confirm('Confirmer la réception de '+num(t.qty)+' unité(s) de '+articleName(t.articleId)+' dans '+storeName(t.toStoreId)+' ?'))return;const person=currentUserName();if(!person){alert('Reconnectez-vous pour valider la réception.');return}db.moves.unshift({id:uid(),type:'in',articleId:t.articleId,storeId:t.toStoreId,qty:t.qty,date:currentDateTimeLocal(),note:'Réception du transfert depuis '+storeName(t.fromStoreId)+(t.ref?' — '+t.ref:''),transferId:t.id,person});t.status='received';t.receivedAt=new Date().toISOString();t.receivedBy=person;persist();renderAll();alert('Réception validée. Le stock du magasin destinataire a été augmenté.')}
-function renderTransfers(){const box=$('transferTable');if(!box)return;const rows=db.transfers||[];box.innerHTML=rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Article</th><th>Départ</th><th>Destinataire</th><th>Quantité</th><th>Exécutant</th><th>Référence / motif</th><th>Statut</th><th>Action</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(formatMovementDate(t.date))}</td><td>${esc(articleName(t.articleId))}</td><td>${esc(storeName(t.fromStoreId))}</td><td>${esc(storeName(t.toStoreId))}</td><td>${num(t.qty)}</td><td>${esc(t.createdBy||t.person||'—')}</td><td>${esc(t.ref||'—')}</td><td><span class="tag">${t.status==='received'?'Validé et réceptionné':'En attente de réception'}</span></td><td>${t.status==='pending'?`<button onclick="receiveTransfer('${t.id}')">Valider la réception</button>`:'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun transfert enregistré.</p>'}
-function addStore(){if(!requireAdmin())return;const name=$('storeName').value.trim();if(!name){alert('Saisissez le nom du magasin.');return}if(db.stores.some(s=>s.name.toLowerCase()===name.toLowerCase())){alert('Ce magasin existe déjà.');return}db.stores.push({id:uid(),name,desc:$('storeDesc').value});$('storeName').value='';$('storeDesc').value='';persist();renderAll()}
-function renameStore(id){if(!requireAdmin())return;const s=db.stores.find(x=>x.id===id);if(!s)return;const name=prompt('Nouveau nom du magasin :',s.name);if(name===null)return;const clean=name.trim();if(!clean){alert('Le nom du magasin ne peut pas être vide.');return}if(db.stores.some(x=>x.id!==id&&String(x.name||'').toLowerCase()===clean.toLowerCase())){alert('Un magasin porte déjà ce nom.');return}s.name=clean;persist();renderAll();alert('Nom du magasin modifié.')} 
-function deleteStore(id){if(!requireAdmin())return;if(db.articles.some(a=>a.storeId===id)||db.moves.some(m=>m.storeId===id)){alert('Impossible de supprimer ce magasin : il contient des articles ou un historique.');return}if(confirm('Supprimer ce magasin ?')){db.stores=db.stores.filter(s=>s.id!==id);persist();renderAll()}}
-function renderStores(){
-const stores=sortedStores();
-$('storeTable').innerHTML=`<table><thead><tr><th>Magasin</th><th>Désignation</th><th>Stock total</th>${canViewPrices()?'<th>Prix unitaire</th>':''}<th>Actions</th></tr></thead><tbody>${stores.map(s=>{const aa=sortedArticlesByCode(articlesInStore(s.id));if(!aa.length)return `<tr><td>${esc(s.name)}</td><td colspan="${canViewPrices()?2:1}" class="muted">Aucun article</td>${canViewPrices()?'<td>—</td>':''}<td><button type="button" class="secondary store-details-btn" data-store-id="${esc(s.id)}" title="Voir les détails des articles de ce magasin">📒 Détails</button>${isAdmin()?` <button type="button" class="secondary" onclick="renameStore('${s.id}')">Renommer</button> <button type="button" class="danger" onclick="deleteStore('${s.id}')">Supprimer</button>`:''}</td></tr>`;return aa.map((a,i)=>`<tr>${i===0?`<td rowspan="${aa.length}" style="vertical-align:top;background:var(--panel);font-weight:700">${esc(s.name)}</td>`:''}<td>${esc(a.name)}<br><span class="muted">${esc(a.category||'')}${a.category&&a.ref?' • ':''}${esc(a.ref||'')}</span></td><td>${num(stock(a.id,s.id))} ${esc(a.unit||'')}</td>${canViewPrices()?`<td>${money(a.price)}</td>`:''}${i===0?`<td rowspan="${aa.length}" style="vertical-align:top"><button type="button" class="secondary store-details-btn" data-store-id="${esc(s.id)}" title="Voir les détails des articles de ce magasin">📒 Détails</button>${isAdmin()?` <button type="button" class="secondary" onclick="renameStore('${s.id}')">Renommer</button> <button type="button" class="danger" onclick="deleteStore('${s.id}')">Supprimer</button>`:''}</td>`:''}</tr>`).join('')}).join('')}</tbody></table>`;
-// Gestion du clic par écouteur explicite, plutôt que par onclick intégré au HTML.
-$('storeTable').querySelectorAll('.store-details-btn').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.storeId)));
+function showEndReportToast(msg){
+  var el=document.getElementById("endReportToast");
+  if(!el){ el=document.createElement("div"); el.id="endReportToast"; el.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:12px 18px;border-radius:10px;z-index:10000;box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:700"; document.body.appendChild(el); }
+  el.textContent=msg; el.style.display="block";
+  clearTimeout(window.__endReportToastT); window.__endReportToastT=setTimeout(function(){ el.style.display="none"; }, 8000);
 }
-function openStore(id){
-const s=db.stores.find(x=>String(x.id)===String(id));if(!s){alert('Magasin introuvable.');return;}
-const aa=sortedArticlesByCode(articlesInStore(id));
-const storeGroups=[];aa.forEach(a=>{const key=String(a.code||'').toLocaleLowerCase('fr');let g=storeGroups.find(x=>x.key===key);if(!g){g={key,code:a.code,items:[]};storeGroups.push(g)}g.items.push(a)});
-$('storeDetail').classList.remove('hidden');
-$('storeDetail').style.display='block';
-$('storeDetail').innerHTML=`<div class="row"><div><h3 style="margin:0">📦 ${esc(s.name)}</h3><div class="muted">${esc(s.desc||'')} • ${aa.length} article(s)</div></div><button class="secondary" style="flex:0 0 auto" onclick="closeStoreDetail()">Fermer la fiche</button></div>
-<div class="cards" style="margin-top:14px;margin-bottom:10px"><div class="card"><div class="muted">Articles</div><div class="metric">${aa.length}</div></div><div class="card"><div class="muted">Alertes</div><div class="metric">${aa.filter(a=>stock(a.id,id)<=a.min).length}</div></div></div>
-<div class="row"><input id="storeDetailSearch" placeholder="Rechercher un article dans ce magasin..." oninput="filterStoreDetail('${id}')"><button class="secondary" style="flex:0 0 auto" onclick="exportStoreCSV('${id}')">Exporter CSV</button></div>
-<div class="tablewrap" id="storeDetailTable"><table><thead><tr><th>Code</th><th>Désignation</th><th>Marque</th><th>Référence</th><th>Emplacement</th><th>Stock disponible</th><th>Minimum</th>${canViewPrices()?'<th>Prix unitaire</th>':''}${isAdmin()?'<th>Action</th>':''}</tr></thead><tbody>${storeGroups.map(g=>g.items.map((a,i)=>storeArticleRow(a,id).replace(/^<tr><td><b>[\s\S]*?<\/b><\/td>/,`<tr>${i===0?`<td rowspan="${g.items.length}" style="vertical-align:top;background:var(--panel);font-weight:700">${esc(g.code)}</td>`:''}`)).join('')).join('')||`<tr><td colspan="${isAdmin()?9:8}">Aucun article affecté à ce magasin.</td></tr>`}</tbody></table></div>`;
-try{$('storeDetail').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){$('storeDetail').scrollIntoView();}
+function manualEndReport(){
+  if(!currentShift || !currentShift.name){ var m=document.getElementById("reportMsg"); if(m) m.textContent=" ⚠️ Aucun quart en cours."; return; }
+  var rep=buildEndReport(currentShift);
+  if(!rep.devices.length){ var m2=document.getElementById("reportMsg"); if(m2) m2.textContent=" ⚠️ Aucun relevé rempli par "+currentShift.name+" pendant ce quart."; return; }
+  var idx=endReports.findIndex(function(r){ return r.key===rep.key; });
+  if(idx>=0){ rep.id=endReports[idx].id; endReports[idx]=rep; } else { endReports.unshift(rep); }
+  saveEndReports(); renderEndReports();
+  var m3=document.getElementById("reportMsg"); if(m3) m3.textContent=" ✅ Rapport (re)généré pour "+rep.tech+" — "+rep.devices.length+" appareil(s).";
 }
-function storeArticleRow(a,id){const q=stock(a.id,id),low=q<=a.min;return `<tr><td><b>${esc(a.code)}</b></td><td>${esc(a.name)}</td><td>${esc(a.category||'')}</td><td>${esc(a.ref||'')}</td><td>${esc(a.location||'')}</td><td class="${low?'low':'ok'}">${num(q)} ${esc(a.unit)}</td><td>${num(a.min)}</td>${canViewPrices()?`<td>${money(a.price)}</td>`:''}${isAdmin()?`<td><button class="secondary" onclick="editArticleFromStore('${a.id}')">Modifier</button></td>`:''}</tr>`}
-function filterStoreDetail(id){const q=($('storeDetailSearch')?.value||'').toLowerCase();const rows=articlesInStore(id).filter(a=>[a.code,a.name,a.category,a.ref,a.location].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'fr',{numeric:true,sensitivity:'base'})||String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'}));const groups=[];rows.forEach(a=>{const key=String(a.code||'').toLocaleLowerCase('fr');let g=groups.find(x=>x.key===key);if(!g){g={key,code:a.code,items:[]};groups.push(g)}g.items.push(a)});$('storeDetailTable').innerHTML=`<table><thead><tr><th>Code</th><th>Désignation</th><th>Marque</th><th>Référence</th><th>Emplacement</th><th>Stock disponible</th><th>Minimum</th>${canViewPrices()?'<th>Prix unitaire</th>':''}${isAdmin()?'<th>Action</th>':''}</tr></thead><tbody>${groups.map(g=>g.items.map((a,i)=>{const r=storeArticleRow(a,id).replace(/^<tr><td><b>[\s\S]*?<\/b><\/td>/,`<tr>${i===0?`<td rowspan="${g.items.length}" style="vertical-align:top;background:var(--panel);font-weight:700">${esc(g.code)}</td>`:''}`);return r}).join('')).join('')||`<tr><td colspan="${isAdmin()?9:8}">Aucun article correspondant.</td></tr>`}</tbody></table>`}
-function closeStoreDetail(){$('storeDetail').classList.add('hidden');$('storeDetail').style.display='none';$('storeDetail').innerHTML=''}
-function editArticleFromStore(id){document.querySelector('nav button[data-page="articles"]').click();editArticle(id)}
-function exportStoreCSV(id){const s=db.stores.find(x=>x.id===id);if(!s)return;const rows=[['Code','Désignation','Marque','Référence','Emplacement','Stock','Unité','Minimum',...(canViewPrices()?['Prix unitaire '+currencySymbol(currentCurrency())]:[])],...articlesInStore(id).map(a=>[a.code,a.name,a.category,a.ref,a.location,stock(a.id,id),a.unit,a.min,...(canViewPrices()?[convertCurrency(a.price,'MGA',currentCurrency())]:[])])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='stock_'+s.name.replace(/[^a-z0-9_-]/gi,'_')+'.csv';link.click();URL.revokeObjectURL(link.href)}
-function historyTypeMatches(m,type){return !type||type==='all'||(type==='in'&&m.type==='in'&&!m.transferId)||(type==='out'&&m.type==='out'&&!m.transferId)||(type==='transfer_sent'&&m.type==='out'&&!!m.transferId)||(type==='transfer_received'&&m.type==='in'&&!!m.transferId)||(type==='opening'&&m.type==='opening')}
-function archiveHistory(){
- if(!requireAdmin())return;
- const type=$('historyClearType').value||'all',from=$('historyClearFrom').value,to=$('historyClearTo').value;
- if(from&&to&&from>to){alert('La date « Du » doit être antérieure ou égale à la date « Au ».');return}
- const selected=db.moves.filter(m=>historyTypeMatches(m,type)&&(!from||String(m.date||'').slice(0,10)>=from)&&(!to||String(m.date||'').slice(0,10)<=to));
- if(!selected.length){alert('Aucun mouvement ne correspond à cette sélection.');return}
- const label=(type==='all'?'Tous les mouvements':({in:'Entrées',out:'Sorties',transfer_sent:'Transferts envoyés',transfer_received:'Transferts réceptionnés',opening:'Stocks initiaux'}[type]))+(from||to?' ('+(from||'début')+' au '+(to||'aujourd’hui')+')':'');
- if(!confirm('Une sauvegarde de sécurité de '+selected.length+' mouvement(s) sera créée avant le vidage. Les stocks actuels seront conservés. Continuer ?'))return;
- const archive={id:uid(),label,createdAt:new Date().toISOString(),moves:selected.map(m=>({...m}))};
- db.historyArchives=Array.isArray(db.historyArchives)?db.historyArchives:[];db.historyArchives.unshift(archive);
- const backupBlob=new Blob([JSON.stringify({...db,exportedAt:new Date().toISOString(),backupType:'history-before-clear'},null,2)],{type:'application/json'});const backupUrl=URL.createObjectURL(backupBlob);const backupLink=document.createElement('a');backupLink.href=backupUrl;backupLink.download='sauvegarde_historique_'+today()+'_'+archive.id+'.json';backupLink.click();URL.revokeObjectURL(backupUrl);
- const ids=new Set(selected.map(m=>m.id));db.moves=db.moves.filter(m=>!ids.has(m.id));persist();renderAll();renderHistoryArchives();
- alert(selected.length+' mouvement(s) sauvegardé(s) puis retiré(s) de l’historique. Les quantités en stock sont conservées.');
+function renderEndReports(){
+  var el=document.getElementById("endReportsList"); if(!el) return;
+  if(!endReports.length){ el.innerHTML="<small>Aucun rapport pour le moment. Le rapport se crée tout seul 5 minutes avant la fin du quart, ou dès que l'appli voit que le quart est terminé.</small>"; return; }
+  el.innerHTML=endReports.map(function(r){
+    var nb=r.devices.reduce(function(a,d){ return a+d.rows.length; },0);
+    var devNames=r.devices.map(function(d){ return d.name; }).join(", ");
+    return '<div class="dev"><div><b>📄 '+r.date+' — '+r.tech+'</b><br><small>Quart : '+r.start+' → '+r.end+' &nbsp;|&nbsp; '+(r.ship||"sans nom navire / société")+'<br>'+r.devices.length+' appareil(s) : '+devNames+' &nbsp;|&nbsp; '+nb+' relevé(s)</small></div><div><button class="mini green" onclick="viewEndReport('+r.id+')">📄 Voir / PDF</button> <button class="mini orange" onclick="regenEndReport('+r.id+')">↻ Régénérer</button> <button class="mini danger" onclick="delEndReport('+r.id+')">🗑️</button></div></div>';
+  }).join("");
 }
-function restoreHistoryArchive(id){
- if(!requireAdmin())return;
- const archive=(db.historyArchives||[]).find(a=>a.id===id);if(!archive)return;
- if(!confirm('Restaurer '+archive.moves.length+' mouvement(s) de la sauvegarde « '+archive.label+' » ?'))return;
- const existing=new Set(db.moves.map(m=>m.id));const restored=archive.moves.filter(m=>!existing.has(m.id));
- db.moves.push(...restored);db.historyArchives=db.historyArchives.filter(a=>a.id!==id);persist();renderAll();renderHistoryArchives();
- alert(restored.length+' mouvement(s) restauré(s).');
-}
-function renderHistoryArchives(){
- const box=$('historyArchivesList');if(!box||!isAdmin())return;const archives=db.historyArchives||[];
- box.innerHTML=archives.length?'<div class="tablewrap"><table><thead><tr><th>Date de sauvegarde</th><th>Contenu</th><th>Nombre</th><th>Action</th></tr></thead><tbody>'+archives.map(a=>`<tr><td>${esc(new Date(a.createdAt).toLocaleString('fr-FR'))}</td><td>${esc(a.label)}</td><td>${a.moves.length}</td><td><button class="secondary" onclick="restoreHistoryArchive('${a.id}')">Restaurer</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="muted">Aucune sauvegarde d’historique pour le moment.</p>';
-}
-function renderHistory(){
-const f=$('historyFilter').value,q=$('historySearch').value.toLowerCase();
-const rows=db.moves.filter(m=>(!f||(f==='in'&&m.type==='in'&&!m.transferId)||(f==='out'&&m.type==='out'&&!m.transferId)||(f==='transfer_sent'&&m.type==='out'&&!!m.transferId)||(f==='transfer_received'&&m.type==='in'&&!!m.transferId)||(f==='opening'&&m.type==='opening'))&&[articleName(m.articleId),storeName(m.storeId),m.party,m.doc,m.note].join(' ').toLowerCase().includes(q)).sort((a,b)=>{const da=Date.parse(a.date||'')||0,dbb=Date.parse(b.date||'')||0;return dbb-da});
-$('historyTable').innerHTML=`<table><thead><tr><th>Date et heure</th><th>Type</th><th>Article</th><th>Magasin de départ</th><th>Magasin d'arrivée</th><th>Quantité</th><th>Exécutant</th><th>Référence / motif</th></tr></thead><tbody>${rows.map(m=>{const transfer=m.transferId?(db.transfers||[]).find(t=>t.id===m.transferId):null;const departure=transfer?storeName(transfer.fromStoreId):(m.type==='out'?storeName(m.storeId):'—');const arrival=transfer?storeName(transfer.toStoreId):(m.type==='in'?storeName(m.storeId):'—');return `<tr><td>${esc(formatMovementDate(m.date))}</td><td><span class="tag">${m.transferId?(m.type==='in'?'Transfert réceptionné':'Transfert envoyé'):m.type==='in'?'Entrée':m.type==='out'?'Sortie':m.type==='opening'?'Stock initial':'Mouvement'}</span></td><td>${esc(articleName(m.articleId))}</td><td>${esc(departure)}</td><td>${esc(arrival)}</td><td>${num(m.qty)}</td><td>${esc(m.person||m.receivedBy||'')}</td><td>${esc(m.party||'')} ${esc(m.doc||'')}<br>${esc(m.note||'')}</td></tr>`}).join('')||'<tr><td colspan="8">Aucun mouvement.</td></tr>'}</tbody></table>`
-}
-function renderLabel(){
- const a=db.articles.find(x=>x.id===$('labelArticle').value),preview=$('labelPreview');
- if(!a){preview.textContent='Sélectionnez un article';return}
- const format=$('labelFormat')?.value||'barcode';
- const details=`<div class="label-meta"><div><b>Code :</b> ${esc(a.code||'')}</div><div><b>Désignation :</b> ${esc(a.name||'')}</div><div><b>Marque :</b> ${esc(a.category||'—')}</div><div><b>Référence :</b> ${esc(a.ref||'—')}</div></div>`;
- if(format==='qr'){
-  preview.innerHTML=`<strong>${esc(a.name||'')}</strong>${details}<div class="qr-area" id="labelQr"></div><small>${esc(a.code||'')}</small>`;
-  const qrData=JSON.stringify({code:a.code||'',designation:a.name||'',marque:a.category||'',reference:a.ref||''});
-  if(window.QRCode){new QRCode($('labelQr'),{text:qrData,width:150,height:150,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
-  else $('labelQr').textContent='QR code indisponible : vérifiez la connexion Internet.';
- }else{
-  preview.innerHTML=`<strong>${esc(a.name||'')}</strong>${details}<div class="code-area"><svg id="labelBarcode"></svg></div>`;
-  if(window.JsBarcode){try{JsBarcode('#labelBarcode',String(a.code||''),{format:'CODE128',displayValue:true,fontSize:14,height:58,margin:4});}catch(e){$('labelBarcode').outerHTML=`<div class="barcode">${esc(a.code||'')}</div>`}}
-  else $('labelBarcode').outerHTML=`<div class="barcode">${esc(a.code||'')}</div><small>Bibliothèque code-barres indisponible.</small>`;
- }
-}
-function renderDashboard(){
-const totalQty=db.articles.reduce((s,a)=>s+stock(a.id),0),value=db.articles.reduce((s,a)=>s+stock(a.id)*a.price,0),low=db.articles.filter(a=>stock(a.id)<=a.min);
-$('metrics').innerHTML=`<div class="card"><div class="muted">Articles référencés</div><div class="metric metric-link" onclick="goToArticles()" title="Afficher tous les articles">${db.articles.length}</div><div class="small">Cliquer pour consulter la liste</div></div>${isAdmin()?`<div class="card" role="button" tabindex="0" style="cursor:pointer" onclick="showDashboardValueDetails()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDashboardValueDetails()}" title="Cliquer pour afficher le détail des prix et des valeurs"><div class="muted">Valeur du stock</div><div class="metric metric-link">${money(value)}</div><div class="small">Cliquer ici pour voir le détail des prix</div></div>`:''}<div class="card"><div class="muted">Alertes / ruptures</div><div class="metric">${low.length}</div></div>`;
-
-$('alerts').innerHTML=low.length?`<table><tr><th>Article</th><th>Magasin</th><th>Stock</th><th>Minimum</th></tr>${sortedArticlesByCode(low).map(a=>`<tr><td>${esc(a.code)} — ${esc(a.name)}</td><td>${esc(storeName(a.storeId))}</td><td class="low">${num(stock(a.id))}</td><td>${num(a.min)}</td></tr>`).join('')}</table>`:'Aucune alerte de stock.';
-renderMovementNotifications();
-
-}
-function showDashboardValueDetails(){if(!requireAdmin())return;
-const box=$('dashboardValueDetail');
-const rows=sortedArticlesByCode(db.articles).map(a=>{const q=stock(a.id),unit=Number(a.price)||0,val=q*unit;return {a,q,unit,val}}).filter(x=>x.q!==0||x.unit!==0);
-const total=rows.reduce((sum,x)=>sum+x.val,0);
-box.classList.remove('hidden');
-box.innerHTML=`<div class="row"><div><h3 style="margin:0">Détail de la valeur du stock</h3><div class="muted">Valeur calculée pour chaque article : stock disponible × prix unitaire</div></div><button class="secondary" style="flex:0 0 auto" onclick="closeDashboardValueDetails()">Fermer</button></div>
-<div class="tablewrap"><table><thead><tr><th>Code</th><th>Désignation</th><th>Magasin</th><th>Stock disponible</th><th>Prix unitaire</th><th>Valeur du stock</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.a.code)}</b></td><td>${esc(x.a.name)}<br><span class="muted">${esc(x.a.category||'')}</span></td><td>${esc(storeName(x.a.storeId))}</td><td>${num(x.q)} ${esc(x.a.unit)}</td><td>${money(x.unit)}</td><td><b>${money(x.val)}</b></td></tr>`).join('')||'<tr><td colspan="6">Aucun article avec une quantité ou un prix enregistré.</td></tr>'}</tbody><tfoot><tr><th colspan="5" style="text-align:right">VALEUR TOTALE DU STOCK</th><th>${money(total)}</th></tr></tfoot></table></div>`;
-box.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function closeDashboardValueDetails(){const box=$('dashboardValueDetail');box.classList.add('hidden');box.innerHTML=''}
-function searchDashboardArticles(){
-const q=($('storeSearchAll')?.value||'').trim().toLowerCase();
-if(!q){$('storeSearchResults').innerHTML='';return}
-const rows=sortedArticlesByCode(db.articles.filter(a=>{const locations=articleStoreStocks(a.id).map(x=>x.store.name).join(' ');return [a.code,a.name,a.category,a.ref,a.location,storeName(a.storeId),locations].join(' ').toLowerCase().includes(q)}));
-const groups=[];rows.forEach(a=>{const key=String(a.code||'').toLocaleLowerCase('fr');let g=groups.find(x=>x.key===key);if(!g){g={key,code:a.code,items:[]};groups.push(g)}g.items.push(a)});$('storeSearchResults').innerHTML=rows.length?`<div class="small">${rows.length} article(s) trouvé(s)</div><div class="tablewrap"><table><thead><tr><th>Code</th><th>Désignation</th><th>Magasins où il se trouve</th><th>Stock total</th><th>En transit</th>${canViewPrices()?'<th>Prix unitaire</th>':''}</tr></thead><tbody>${groups.map(g=>g.items.map((a,i)=>{const locations=articleStoreStocks(a.id),total=articleTotalIncludingTransit(a.id),transit=articleInTransit(a.id);return `<tr>${i===0?`<td rowspan="${g.items.length}" style="vertical-align:top;background:var(--panel);font-weight:700">${esc(g.code)}</td>`:''}<td>${esc(a.name)}<br><span class="muted">${esc(a.category||'')} ${esc(a.ref||'')}</span></td><td>${locations.map(x=>`<div>${esc(x.store.name)} : <b>${num(x.qty)} ${esc(a.unit)}</b></div>`).join('')||'<span class="muted">Aucun stock disponible</span>'}</td><td><b>${num(total)} ${esc(a.unit)}</b></td><td>${transit?num(transit)+' '+esc(a.unit):'—'}</td>${canViewPrices()?`<td>${money(Number(a.price)||0)}</td>`:''}</tr>`}).join('')).join('')}</tbody></table></div>`:'Aucun article correspondant dans les magasins.';
-}
-function goToArticles(){document.querySelector('nav button[data-page="articles"]').click();$('articleSearch').value='';renderArticles()}
-function openDashboardStore(id){
-const s=db.stores.find(x=>x.id===id);if(!s)return;
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-$('dashboard').classList.add('active');document.querySelector('nav button[data-page="dashboard"]').classList.add('active');
-const aa=articlesInStore(id);
-$('storeDetail').classList.remove('hidden');
-$('storeDetail').innerHTML=`<div class="row"><div><h3 style="margin:0">📦 Détail du magasin : ${esc(s.name)}</h3><div class="muted">${esc(s.desc||'')} • ${aa.length} article(s)</div></div><button class="secondary" style="flex:0 0 auto" onclick="closeDashboardStore()">Fermer les détails</button></div>
-<div class="cards" style="margin-top:14px;margin-bottom:10px"><div class="card"><div class="muted">Articles</div><div class="metric">${aa.length}</div></div><div class="card"><div class="muted">Alertes</div><div class="metric">${aa.filter(a=>stock(a.id,id)<=a.min).length}</div></div></div>
-<div class="row"><input id="dashboardStoreSearch" placeholder="Rechercher un article dans ce magasin..." oninput="filterDashboardStore('${id}')"><button class="secondary" style="flex:0 0 auto" onclick="exportStoreCSV('${id}')">Exporter CSV</button></div>
-<div class="tablewrap" id="dashboardStoreTable"><table><thead><tr><th>Code</th><th>Désignation</th><th>Marque</th><th>Référence</th><th>Emplacement</th><th>Stock disponible</th><th>Minimum</th>${canViewPrices()?'<th>Prix unitaire</th>':''}</tr></thead><tbody>${aa.map(a=>dashboardStoreRow(a,id)).join('')||`<tr><td colspan="${canViewPrices()?8:7}">Aucun article dans ce magasin.</td></tr>`}</tbody></table></div>`;
-$('storeDetail').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function dashboardStoreRow(a,id){const q=stock(a.id,id),low=q<=a.min;return `<tr><td><b>${esc(a.code)}</b></td><td>${esc(a.name)}</td><td>${esc(a.category||'')}</td><td>${esc(a.ref||'')}</td><td>${esc(a.location||'')}</td><td class="${low?'low':'ok'}">${num(q)} ${esc(a.unit)}</td><td>${num(a.min)}</td>${canViewPrices()?`<td>${money(a.price)}</td>`:''}</tr>`}
-function filterDashboardStore(id){const q=($('dashboardStoreSearch')?.value||'').toLowerCase(),rows=articlesInStore(id).filter(a=>[a.code,a.name,a.category,a.ref,a.location].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'fr',{numeric:true,sensitivity:'base'})||String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'}));const groups=[];rows.forEach(a=>{const key=String(a.code||'').toLocaleLowerCase('fr');let g=groups.find(x=>x.key===key);if(!g){g={key,code:a.code,items:[]};groups.push(g)}g.items.push(a)});$('dashboardStoreTable').innerHTML=`<table><thead><tr><th>Code</th><th>Désignation</th><th>Marque</th><th>Référence</th><th>Emplacement</th><th>Stock disponible</th><th>Minimum</th>${canViewPrices()?'<th>Prix unitaire</th>':''}</tr></thead><tbody>${groups.map(g=>g.items.map((a,i)=>{const r=dashboardStoreRow(a,id).replace(/^<tr><td><b>[\s\S]*?<\/b><\/td>/,`<tr>${i===0?`<td rowspan="${g.items.length}" style="vertical-align:top;background:var(--panel);font-weight:700">${esc(g.code)}</td>`:''}`);return r}).join('')).join('')||`<tr><td colspan="${canViewPrices()?8:7}">Aucun article correspondant.</td></tr>`}</tbody></table>`}
-function closeDashboardStore(){$('storeDetail').classList.add('hidden');$('storeDetail').innerHTML=''}
-const THEMEKEY='gestion_stock_theme';
-function applyTheme(){const dark=localStorage.getItem(THEMEKEY)==='dark';document.body.classList.toggle('dark-theme',dark);const b=$('themeToggle');if(b)b.textContent=dark?'☀️ Mode clair':'🌙 Mode sombre'}
-function toggleTheme(){const dark=!document.body.classList.contains('dark-theme');localStorage.setItem(THEMEKEY,dark?'dark':'light');applyTheme()}
-
-function updateHeaderDateTime(){const el=document.getElementById('headerDateTime');if(!el)return;const now=new Date();const date=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const time=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});el.textContent=date.charAt(0).toUpperCase()+date.slice(1)+' • '+time;}
-function renderCompanyName(){const el=document.getElementById('companyNameDisplay');if(el)el.textContent=(db.companyName||'').trim()||'Société / Navire';const inp=document.getElementById('companyNameInput');if(inp&&document.activeElement!==inp)inp.value=db.companyName||'';}
-function saveCompanyName(){if(!requireAdmin())return;const v=document.getElementById('companyNameInput').value.trim();db.companyName=v;persist();renderCompanyName();alert(v?'Nom enregistré : '+v:'Nom effacé. Le titre par défaut s’affiche.');}
-
-function updateStickyOffset(){const h=document.querySelector('header');if(!h)return;document.documentElement.style.setProperty('--header-h',h.offsetHeight+'px');}
-window.addEventListener('resize',updateStickyOffset);window.addEventListener('load',updateStickyOffset);
-if(window.ResizeObserver){new ResizeObserver(updateStickyOffset).observe(document.querySelector('header'));}
-updateStickyOffset();
-setInterval(updateHeaderDateTime,1000);updateHeaderDateTime();
-function renderAll(){renderCompanyName();updateHeaderDateTime();applyPermissions();if(isAdmin())renderStaffList();refreshSelects();renderDashboard();renderArticles();renderStores();renderHistory();renderHistoryArchives();renderLabel();renderTransfers();if(!$('mDate').value)$('mDate').value=currentDateTimeLocal();if(!$('tDate').value)$('tDate').value=currentDateTimeLocal();updateCurrencyLabels()}
-function addStaffUser(){if(!requireAdmin())return;if(window.createCloudStaffUser)window.createCloudStaffUser();else alert('La connexion Supabase du personnel n’est pas prête.');}
-function renderStaffList(){const box=$('staffList');if(!box||!isAdmin())return;const cloud=Array.isArray(window.cloudStaffUsers)?window.cloudStaffUsers:[];const local=db.users.filter(u=>u.role==='staff'&&!cloud.some(c=>String(c.username).toUpperCase()===String(u.username).toUpperCase()));let html='<h4>Comptes du personnel synchronisés</h4>';if(cloud.length){html+='<div class="tablewrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Autorisation prix</th><th>État</th><th>Action</th></tr></thead><tbody>'+cloud.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td><label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" style="width:auto" ${u.can_view_prices===true?'checked':''} onchange="setCloudStaffPricePermission('${u.id}',this.checked)"> Voir les prix</label></td><td>${u.active===false?'Désactivé':'Autorisé'}</td><td><button class="secondary" onclick="toggleCloudStaffUser('${u.id}')">${u.active===false?'Réactiver':'Désactiver'}</button> <button class="danger" onclick="deleteCloudStaffUser('${u.id}')">Supprimer</button></td></tr>`).join('')+'</tbody></table></div>';}else html+='<p class="muted">Aucun compte synchronisé.</p>';if(local.length){html+='<h4>Comptes locaux à migrer</h4><p class="small">Ces anciens comptes restent conservés sur cet appareil. Cliquez sur « Migrer » et saisissez leur mot de passe actuel pour les rendre disponibles sur les autres appareils.</p><div class="tablewrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Action</th></tr></thead><tbody>'+local.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td><button class="secondary" onclick="migrateLocalStaffUser('${u.id}')">Migrer vers Supabase</button></td></tr>`).join('')+'</tbody></table></div>';}box.innerHTML=html;}
-function setStaffPricePermission(id,allowed){if(!requireAdmin())return;const u=db.users.find(x=>x.id===id&&x.role==='staff');if(!u)return;u.canViewPrices=!!allowed;persist();if(currentUser?.id===id)applyPermissions();renderStaffList();}
-function toggleStaffUser(id){if(!requireAdmin())return;const u=db.users.find(x=>x.id===id&&x.role==='staff');if(!u)return;u.active=u.active===false;persist();renderStaffList();}
-function deleteStaffUser(id){if(!requireAdmin())return;const u=db.users.find(x=>x.id===id&&x.role==='staff');if(!u)return;if(confirm('Supprimer le compte de '+u.name+' ?')){db.users=db.users.filter(x=>x.id!==id);persist();renderStaffList();}}
-function exportData(){if(!requireAdmin())return;const blob=new Blob([JSON.stringify({...db,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde_gestion_stock_'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){if(!requireAdmin())return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.articles)||!Array.isArray(x.stores)||!Array.isArray(x.moves))throw Error();if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){db={...db,...x};if(!Array.isArray(db.historyArchives))db.historyArchives=[];persist();renderAll();alert('Sauvegarde restaurée.')}}catch(err){alert('Fichier JSON invalide ou incompatible.')}e.target.value=''};r.readAsText(f)}
-async function changePassword(){if(!requireAdmin())return;if(await hash($('oldPass').value)!==db.passwordHash){alert('Mot de passe actuel incorrect.');return}if($('newPass').value.length<4||$('newPass').value!==$('confirmPass').value){alert('Le nouveau mot de passe doit contenir au moins 4 caractères et les deux saisies doivent correspondre.');return}db.passwordHash=await hash($('newPass').value);const admin=db.users.find(u=>u.role==='admin');if(admin)admin.passwordHash=db.passwordHash;persist();['oldPass','newPass','confirmPass'].forEach(x=>$(x).value='');alert('Mot de passe modifié.')}
-load();applyTheme();nav();$('mArticle').addEventListener('change',syncMovementPriceFromArticle);$('loginInfo').textContent=db.passwordHash?'Identifiant et mot de passe requis.':'Première utilisation : utilisez ADMIN pour créer le mot de passe administrateur.';$('loginTitle').textContent='Connexion à Gestion de stock';$('usernameInput').focus();
-</script>
-<script type="module">
-// Chargement robuste de Supabase : si le CDN principal est indisponible,
-// essayer un second CDN au lieu de laisser l'application en mode local silencieux.
-let createClient;
-try {
-  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
-} catch (primaryImportError) {
-  try {
-    ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-  } catch (fallbackImportError) {
-    const status = document.getElementById('cloudSyncStatus');
-    if (status) status.textContent = 'ERREUR : impossible de charger Supabase depuis les deux serveurs. Vérifiez Internet ou le blocage des scripts.';
-    const loginError = document.getElementById('loginError');
-    if (loginError) loginError.textContent = 'Connexion cloud indisponible : la bibliothèque Supabase ne se charge pas. Vérifiez Internet et réessayez.';
-    throw fallbackImportError;
-  }
-}
-const SUPABASE_URL = 'https://zcfxhtyruskekhpwjbzy.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7gJDivkzSsQMmdbz00ZIHg_HpfP8-Fv';
-const ADMIN_EMAIL = 'narivelojb@proton.me';
-const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-window.supabaseAuth = supabaseAuth;
-const initialCloudStatus = document.getElementById('cloudSyncStatus');
-if (initialCloudStatus) initialCloudStatus.textContent = 'Supabase chargé : en attente de connexion…';
-const legacyEnterApp = window.enterApp;
-const legacyLockApp = window.lockApp;
-
-function showAdminRecovery() {
-  document.getElementById('recoveryOverlay').classList.remove('hidden');
-  document.getElementById('recoveryMessage').textContent = 'Lien vérifié. Vous pouvez définir un nouveau mot de passe.';
-}
-
-supabaseAuth.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY' && session) showAdminRecovery();
-});
-
-window.requestAdminPasswordReset = async function () {
-  const errorBox = document.getElementById('loginError');
-  errorBox.textContent = 'Envoi du lien de récupération…';
-  const redirectTo = window.location.origin + window.location.pathname;
-  const { error } = await supabaseAuth.auth.resetPasswordForEmail(ADMIN_EMAIL, { redirectTo });
-  if (error) {
-    errorBox.textContent = 'Impossible d’envoyer le lien : ' + error.message;
-    return;
-  }
-  errorBox.textContent = 'Si le compte administrateur existe, un e-mail de récupération vient d’être envoyé à ' + ADMIN_EMAIL + '. Vérifiez aussi les courriers indésirables.';
-};
-
-window.saveRecoveredAdminPassword = async function () {
-  const password = document.getElementById('recoveryNewPassword').value;
-  const confirmation = document.getElementById('recoveryConfirmPassword').value;
-  const message = document.getElementById('recoveryMessage');
-  if (password.length < 8) { message.textContent = 'Le mot de passe doit contenir au moins 8 caractères.'; return; }
-  if (password !== confirmation) { message.textContent = 'Les deux mots de passe ne correspondent pas.'; return; }
-  message.textContent = 'Enregistrement du nouveau mot de passe…';
-  const { error } = await supabaseAuth.auth.updateUser({ password });
-  if (error) { message.textContent = 'Erreur : ' + error.message; return; }
-  await supabaseAuth.auth.signOut();
-  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-  document.getElementById('recoveryOverlay').classList.add('hidden');
-  document.getElementById('passwordInput').value = '';
-  document.getElementById('usernameInput').value = 'ADMIN';
-  document.getElementById('loginError').textContent = 'Mot de passe modifié avec succès. Connectez-vous avec ADMIN et votre nouveau mot de passe.';
-  document.getElementById('login').classList.remove('hidden');
-  document.getElementById('recoveryNewPassword').value = '';
-  document.getElementById('recoveryConfirmPassword').value = '';
-};
-
-window.cloudStaffUsers = null;
-async function staffCloudRequest(body) {
-  const { data, error } = await supabaseAuth.functions.invoke('gestion-personnel', { body });
-  if (error) throw new Error(data?.error || error.message || 'Erreur de synchronisation du personnel.');
-  if (data?.error) throw new Error(data.error);
-  return data;
-}
-window.refreshCloudStaffList = async function () {
-  const result = await staffCloudRequest({ action: 'list' });
-  window.cloudStaffUsers = Array.isArray(result.employees) ? result.employees : [];
-  if (typeof window.renderStaffList === 'function') window.renderStaffList();
-  return window.cloudStaffUsers;
-};
-
-// Actualisation automatique des comptes du personnel sur tous les appareils.
-// Le polling évite de dépendre de l'activation de Realtime sur la table profiles.
-let staffRefreshInFlight = false;
-setInterval(async () => {
-  if (!currentUser || currentUser.role !== 'admin' || document.hidden || staffRefreshInFlight) return;
-  staffRefreshInFlight = true;
-  try {
-    await window.refreshCloudStaffList();
-  } catch (e) {
-    console.warn('Actualisation automatique du personnel indisponible :', e.message || e);
-  } finally {
-    staffRefreshInFlight = false;
-  }
-}, 8000);
-window.createCloudStaffUser = async function () {
-  const username = document.getElementById('staffUsername').value.trim().toUpperCase().replace(/\s+/g, '');
-  const fullName = document.getElementById('staffName').value.trim();
-  const password = document.getElementById('staffPassword').value;
-  const canViewPrices = document.getElementById('staffCanViewPrices').checked;
-  if (!/^[A-Z0-9._-]{3,24}$/.test(username)) { alert('Identifiant : 3 à 24 caractères (lettres, chiffres, point, tiret ou souligné).'); return; }
-  if (fullName.length < 2) { alert('Saisissez le nom et prénom du personnel.'); return; }
-  if (password.length < 6) { alert('Le mot de passe doit contenir au moins 6 caractères.'); return; }
-  try {
-    await staffCloudRequest({ action: 'create', username, full_name: fullName, password, can_view_prices: canViewPrices });
-    ['staffUsername','staffName','staffPassword'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('staffCanViewPrices').checked = false;
-    await window.refreshCloudStaffList();
-    alert('Personnel créé et synchronisé. Il peut se connecter sur les autres appareils avec le même identifiant et le même mot de passe.');
-  } catch (e) { alert('Création impossible : ' + e.message); }
-};
-window.setCloudStaffPricePermission = async function (id, allowed) {
-  try { await staffCloudRequest({ action: 'update', id, can_view_prices: !!allowed }); await window.refreshCloudStaffList(); }
-  catch (e) { alert('Modification impossible : ' + e.message); await window.refreshCloudStaffList().catch(()=>{}); }
-};
-window.toggleCloudStaffUser = async function (id) {
-  const u = (window.cloudStaffUsers || []).find(x => x.id === id); if (!u) return;
-  try { await staffCloudRequest({ action: 'update', id, active: u.active === false }); await window.refreshCloudStaffList(); }
-  catch (e) { alert('Modification impossible : ' + e.message); }
-};
-window.deleteCloudStaffUser = async function (id) {
-  const u = (window.cloudStaffUsers || []).find(x => x.id === id); if (!u) return;
-  if (!confirm('Supprimer définitivement le compte de ' + u.full_name + ' (' + u.username + ') ?\n\nCette action est irréversible. Le personnel ne pourra plus se connecter. Les données de stock ne sont pas supprimées.')) return;
-  try {
-    await staffCloudRequest({ action: 'delete', id });
-    await window.refreshCloudStaffList();
-    alert('Le compte de ' + u.full_name + ' a été supprimé définitivement et la liste a été synchronisée.');
-  } catch (e) { alert('Suppression impossible : ' + e.message); await window.refreshCloudStaffList().catch(()=>{}); }
-};
-window.migrateLocalStaffUser = async function (id) {
-  const u = db.users.find(x => x.id === id && x.role === 'staff'); if (!u) return;
-  const password = prompt('Saisissez le mot de passe actuel de ' + u.name + ' pour transférer son compte vers Supabase :');
-  if (password === null) return;
-  if (await hash(password) !== u.passwordHash) { alert('Mot de passe incorrect. Le compte local est conservé.'); return; }
-  try {
-    await staffCloudRequest({ action: 'create', username: u.username, full_name: u.name, password, can_view_prices: u.canViewPrices === true });
-    db.users = db.users.filter(x => x.id !== id); persist();
-    await window.refreshCloudStaffList();
-    alert('Compte migré vers Supabase. Le personnel pourra utiliser le même identifiant et le même mot de passe sur les autres appareils.');
-  } catch (e) { alert('Migration impossible : ' + e.message + '. Le compte local a été conservé.'); }
-};
-
-window.enterApp = async function () {
-  const username = document.getElementById('usernameInput').value.trim().toUpperCase();
-  const password = document.getElementById('passwordInput').value;
-  const errorBox = document.getElementById('loginError');
-  if (username !== 'ADMIN' && username !== ADMIN_EMAIL.toUpperCase()) {
-    if (!username || !password) { errorBox.textContent = 'Saisissez votre identifiant et votre mot de passe.'; return; }
-    errorBox.textContent = 'Vérification du compte personnel…';
-    const internalEmail = username.toLowerCase() + '@users.gestiondestock.invalid';
-    const { data: loginData, error: loginError } = await supabaseAuth.auth.signInWithPassword({ email: internalEmail, password });
-    if (loginError || !loginData?.user) {
-      errorBox.textContent = 'Identifiant ou mot de passe personnel incorrect. Si ce compte est encore local, l’administrateur doit d’abord le migrer vers Supabase.';
-      return;
-    }
-    const { data: profile, error: profileError } = await supabaseAuth.from('profiles')
-      .select('id, username, full_name, role, active, can_view_prices')
-      .eq('id', loginData.user.id).single();
-    if (profileError || !profile || profile.role !== 'staff' || profile.active === false) {
-      await supabaseAuth.auth.signOut();
-      errorBox.textContent = profileError ? 'Impossible de vérifier les droits du personnel.' : 'Ce compte personnel est désactivé.';
-      return;
-    }
-    currentUser = { id: profile.id, username: profile.username, name: profile.full_name, role: 'staff', active: true, canViewPrices: profile.can_view_prices === true };
-    try { await cloudBootstrap(); }
-    catch (syncError) { cloudStatus('Connexion du personnel réussie, mais chargement du stock impossible : ' + (syncError.message || 'erreur inconnue') + '.'); }
-    document.getElementById('mPerson').value = currentUserName();
-    document.getElementById('headerUserName').textContent = '— ' + currentUserName();
-    document.getElementById('login').classList.add('hidden');
-    renderCurrencyOptions(); updateCurrencyLabels(); applyPermissions(); renderAll();
-    errorBox.textContent = '';
-    return;
-  }
-    if (!password) { errorBox.textContent = 'Saisissez le mot de passe administrateur.'; return; }
-    errorBox.textContent = 'Vérification du compte administrateur…';
-    const { error } = await supabaseAuth.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
-    if (error) { errorBox.textContent = 'Connexion administrateur impossible. Vérifiez le mot de passe ou utilisez « Mot de passe oublié ? ». (' + error.message + ')'; return; }
-    let admin = db.users.find(u => u.role === 'admin' && u.active !== false);
-    if (!admin) admin = { id: 'admin-main', username: 'ADMIN', name: 'Administrateur', role: 'admin', active: true };
-    currentUser = admin;
-    try { await cloudBootstrap(); }
-    catch (syncError) { cloudStatus('Connexion administrateur réussie, mais synchronisation impossible : ' + (syncError.message || 'erreur inconnue') + '.'); }
-    try { await window.refreshCloudStaffList(); }
-    catch (staffError) { window.cloudStaffUsers = []; const staffBox = document.getElementById('staffList'); if (staffBox) staffBox.innerHTML = '<p class="small">Synchronisation du personnel indisponible : ' + String(staffError.message || 'erreur') + '</p>'; }
-    document.getElementById('mPerson').value = currentUserName();
-    document.getElementById('headerUserName').textContent = '— ' + currentUserName();
-    document.getElementById('login').classList.add('hidden');
-    renderCurrencyOptions(); updateCurrencyLabels(); applyPermissions(); renderAll();
-    if (isAdmin()) refreshExchangeRates();
-    errorBox.textContent = '';
-    return;
-};
-
-window.lockApp = async function () {
-  const wasAdmin = currentUser && currentUser.role === 'admin';
-  const wasCloudStaff = currentUser && currentUser.role === 'staff';
-  if (wasAdmin) {
-    cloudReady = false;
-    if (cloudChannel) { await supabaseAuth.removeChannel(cloudChannel); cloudChannel = null; }
-  }
-  if (wasAdmin || wasCloudStaff) await supabaseAuth.auth.signOut();
-  return legacyLockApp();
-};
-
-window.changeStaffPassword = async function () {
-  if (!currentUser || currentUser.role !== 'staff') { alert('Cette fonction est réservée au personnel connecté.'); return; }
-  const oldPassword = document.getElementById('staffOldPass').value;
-  const newPassword = document.getElementById('staffNewPass').value;
-  const confirmation = document.getElementById('staffConfirmPass').value;
-  if (!oldPassword) { alert('Saisissez votre mot de passe actuel.'); return; }
-  if (newPassword.length < 6) { alert('Le nouveau mot de passe doit contenir au moins 6 caractères.'); return; }
-  if (newPassword !== confirmation) { alert('Les deux nouveaux mots de passe ne correspondent pas.'); return; }
-  const internalEmail = String(currentUser.username).toLowerCase() + '@users.gestiondestock.invalid';
-  const check = await supabaseAuth.auth.signInWithPassword({ email: internalEmail, password: oldPassword });
-  if (check.error) { alert('Mot de passe actuel incorrect.'); return; }
-  const { error } = await supabaseAuth.auth.updateUser({ password: newPassword });
-  if (error) { alert('Impossible de modifier le mot de passe : ' + error.message); return; }
-  ['staffOldPass','staffNewPass','staffConfirmPass'].forEach(id => document.getElementById(id).value = '');
-  alert('Votre mot de passe a été modifié. Utilisez-le désormais sur tous vos appareils.');
-};
-
-window.changePassword = async function () {
-  if (!requireAdmin()) return;
-  const oldPassword = document.getElementById('oldPass').value;
-  const newPassword = document.getElementById('newPass').value;
-  const confirmation = document.getElementById('confirmPass').value;
-  if (!oldPassword) { alert('Saisissez votre mot de passe actuel.'); return; }
-  if (newPassword.length < 8 || newPassword !== confirmation) { alert('Le nouveau mot de passe doit contenir au moins 8 caractères et les deux saisies doivent correspondre.'); return; }
-  const check = await supabaseAuth.auth.signInWithPassword({ email: ADMIN_EMAIL, password: oldPassword });
-  if (check.error) { alert('Mot de passe actuel incorrect.'); return; }
-  const { error } = await supabaseAuth.auth.updateUser({ password: newPassword });
-  if (error) { alert('Impossible de modifier le mot de passe : ' + error.message); return; }
-  ['oldPass','newPass','confirmPass'].forEach(id => document.getElementById(id).value = '');
-  alert('Mot de passe administrateur modifié avec succès.');
-};
-
-// Synchronisation cloud de l'état de stock. Les secrets et hashes de comptes locaux ne sont jamais envoyés.
-let cloudReady = false;
-let cloudTimer = null;
-let cloudChannel = null;
-let cloudPending = false;
-let cloudLastUpdated = null;
-let cloudApplying = false;
-const CLOUD_LOCAL_BACKUP_KEY = 'stock_manager_precloud_backup_v1';
-function cloudStatus(message, good=false) {
-  const el = document.getElementById('cloudSyncStatus');
-  if (el) { el.textContent = message; el.style.background = good ? '#e8f5ed' : ''; el.style.color = good ? '#17663a' : ''; }
-}
-function cloudSafeData(source) {
-  const copy = JSON.parse(JSON.stringify(source || {}));
-  delete copy.users;
-  delete copy.passwordHash;
-  delete copy.exportedAt;
-  return copy;
-}
-function cloudApplyData(remoteData) {
-  const localUsers = Array.isArray(db.users) ? db.users : [];
-  const localPasswordHash = db.passwordHash || null;
-  db = { ...remoteData, users: localUsers, passwordHash: localPasswordHash };
-  if (!Array.isArray(db.stores)) db.stores = [];
-  if (!Array.isArray(db.articles)) db.articles = [];
-  if (!Array.isArray(db.moves)) db.moves = [];
-  if (!Array.isArray(db.transfers)) db.transfers = [];
-  if (!Array.isArray(db.historyArchives)) db.historyArchives = [];
-  if (!Array.isArray(db.notifications)) db.notifications = [];
-  localStorage.setItem(DBKEY, JSON.stringify(db));
-  renderAll();
-}
-async function cloudWrite(force=false) {
-  if ((!cloudReady && !force) || !currentUser || !['admin','staff'].includes(currentUser.role)) return;
-  const { data: userData, error: userError } = await supabaseAuth.auth.getUser();
-  if (userError || !userData?.user) throw new Error('Session utilisateur absente.');
-  const row = { id: 'main', data: cloudSafeData(db), updated_by: userData.user.id, updated_at: new Date().toISOString() };
-  const { error } = await supabaseAuth.from('app_state').upsert(row, { onConflict: 'id' });
-  if (error) throw error;
-  cloudLastUpdated = row.updated_at;
-  cloudPending = false;
-  cloudStatus('Synchronisation Supabase : données enregistrées à ' + new Date(row.updated_at).toLocaleTimeString('fr-FR') + '.', true);
-}
-window.resetAllStockData = async function resetAllStockData(){
- if(!requireAdmin())return;
- if(!cloudReady){cloudStatus('Réinitialisation bloquée : connexion Supabase non prête. Reconnectez-vous comme administrateur, puis réessayez.');alert('Réinitialisation impossible : la connexion Supabase n’est pas prête. Vérifiez le message de synchronisation sous le bouton, reconnectez-vous comme ADMIN et réessayez.');return}
- const ok=confirm('ATTENTION : cette action va supprimer définitivement les magasins, articles, mouvements, transferts, archives et notifications sur TOUS les appareils. Les comptes utilisateurs et le mot de passe administrateur seront conservés. Aucune sauvegarde ne sera créée. Continuer ?');
- if(!ok)return;
- const previous=JSON.stringify(db);
- if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null}
- if(typeof cloudPollTimer!=='undefined'&&cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
- const keptUsers=Array.isArray(db.users)?db.users:[];
- const keptPasswordHash=db.passwordHash||null;
- const keptCurrency=db.currency||'MGA';
- db={stores:[{id:'s1',name:'Magasin principal',desc:'Magasin général'}],articles:[],moves:[],transfers:[],historyArchives:[],notifications:[],passwordHash:keptPasswordHash,users:keptUsers,currency:keptCurrency};
- localStorage.setItem(DBKEY,JSON.stringify(db));
- cloudPending=false;
- renderAll();
- cloudStatus('Réinitialisation en cours : envoi de la remise à zéro vers Supabase…');
- try{
-  await cloudWrite(true);
-  cloudStatus('Réinitialisation terminée et synchronisée sur tous les appareils.',true);
-  alert('Réinitialisation terminée. Les données de stock et les notifications ont été supprimées sur tous les appareils. Les comptes et le mot de passe administrateur sont conservés.');
- }catch(e){
-  db=JSON.parse(previous);
-  localStorage.setItem(DBKEY,previous);
-  renderAll();
-  cloudPending=false;
-  cloudStatus('Échec de la réinitialisation Supabase : '+(e.message||'connexion indisponible')+'. Les données précédentes ont été restaurées sur cet appareil.');
-  alert('La réinitialisation n’a pas été effectuée sur Supabase. Les données précédentes ont été restaurées. Vérifiez la connexion puis réessayez.');
- }
-};
-
-async function cloudBootstrap() {
-  cloudReady = false;
-  cloudStatus('Connexion à la base de données…');
-  const { data: userData, error: userError } = await supabaseAuth.auth.getUser();
-  if (userError || !userData?.user) throw new Error('Session utilisateur non valide.');
-  const { data: row, error } = await supabaseAuth.from('app_state').select('data,updated_at').eq('id','main').maybeSingle();
-  if (error) throw error;
-  if (row && row.data) {
-    // Préserve une copie locale avant de prendre la version cloud comme référence.
-    localStorage.setItem(CLOUD_LOCAL_BACKUP_KEY, JSON.stringify(db));
-    cloudApplyData(row.data);
-    cloudLastUpdated = row.updated_at;
-    cloudStatus('Synchronisation Supabase : données cloud chargées. Une copie locale de sécurité a été conservée.', true);
-  } else {
-    if (currentUser.role !== 'admin') throw new Error('Aucune sauvegarde de stock trouvée. Connectez-vous avec ADMIN pour initialiser les données.');
-    await cloudWrite(true);
-    cloudStatus('Première synchronisation : données de cet ordinateur envoyées vers Supabase.', true);
-  }
-  cloudReady = true;
-  if (cloudChannel) await supabaseAuth.removeChannel(cloudChannel);
-  cloudChannel = supabaseAuth.channel('gestion-stock-app-state')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: 'id=eq.main' }, payload => {
-      const next = payload.new;
-      if (!next || !next.data || cloudPending || next.updated_at === cloudLastUpdated) return;
-      cloudLastUpdated = next.updated_at;
-      cloudApplying = true;
-      try { cloudApplyData(next.data); }
-      finally { cloudApplying = false; }
-      cloudStatus('Mise à jour reçue depuis un autre appareil (' + new Date(next.updated_at).toLocaleTimeString('fr-FR') + ').', true);
-    })
-    .subscribe(status => {
-      if (status === 'SUBSCRIBED') cloudStatus('Synchronisation Supabase : connexion active. Vérification automatique des autres appareils activée.', true);
-      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') cloudStatus('Temps réel indisponible : vérification automatique de secours activée.');
+function reportToHTML(r){
+  var h='<div style="text-align:center"><h2 style="margin:0">Relevé des paramètres</h2>';
+  if(r.ship) h+='<div style="font-size:19px;margin-top:4px">🚢 <b>'+String(r.ship).replace(/</g,"&lt;")+'</b></div>';
+  h+='<p style="margin:6px 0"><b>Technicien :</b> '+String(r.tech).replace(/</g,"&lt;")+' &nbsp;|&nbsp; <b>Date :</b> '+r.date+' &nbsp;|&nbsp; <b>Quart :</b> '+r.start+' → '+r.end+'</p></div>';
+  r.devices.forEach(function(d){
+    var rows=(d.rows||[]).filter(rowHasWriting);
+    if(!rows.length) return;
+    var keys=[]; PARAMS.forEach(function(pp){ if(rows.some(function(row){ return row.vals[pp[0]]!==undefined && String(row.vals[pp[0]]).trim()!==""; })) keys.push(pp); });
+    h+='<h3 style="margin:18px 0 6px">📟 '+String(d.name).replace(/</g,"&lt;")+'</h3>';
+    h+='<table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:14px"><tr><th>Heure</th>'+keys.map(function(k){ return "<th>"+String(k[1]).replace(/</g,"&lt;")+"</th>"; }).join("")+'<th>Remarque</th></tr>';
+    rows.forEach(function(row){
+      h+='<tr><td>'+row.time+'</td>'+keys.map(function(k){ return "<td>"+(row.vals[k[0]]??"-")+"</td>"; }).join("")+'<td>'+String(row.remarque||"-").replace(/</g,"&lt;")+'</td></tr>';
     });
+    h+='</table>';
+  });
+  return h;
 }
-
-// Secours automatique : même si Realtime est interrompu, l'application vérifie
-// périodiquement si un autre appareil a enregistré une version plus récente.
-let cloudReadInFlight = false;
-async function cloudCheckForRemoteChanges() {
-  if (!cloudReady || cloudPending || cloudApplying || !currentUser || !['admin','staff'].includes(currentUser.role) || cloudReadInFlight || !navigator.onLine) return;
-  cloudReadInFlight = true;
-  try {
-    const { data: row, error } = await supabaseAuth.from('app_state')
-      .select('data,updated_at').eq('id', 'main').maybeSingle();
-    if (error) throw error;
-    if (row && row.data && row.updated_at && row.updated_at !== cloudLastUpdated) {
-      cloudLastUpdated = row.updated_at;
-      cloudApplying = true;
-      try { cloudApplyData(row.data); }
-      finally { cloudApplying = false; }
-      cloudStatus('Mise à jour reçue depuis un autre appareil (' + new Date(row.updated_at).toLocaleTimeString('fr-FR') + ').', true);
-    }
-  } catch (e) {
-    cloudStatus('Connexion Supabase momentanément indisponible. Nouvelle vérification automatique en cours…');
-  } finally {
-    cloudReadInFlight = false;
+function viewEndReport(id){
+  var r=endReports.find(function(x){ return x.id===id; }); if(!r) return;
+  window.__currentReport=r;
+  document.getElementById("reportPrintContent").innerHTML=reportToHTML(r);
+  var v=document.getElementById("reportPrintView"); v.style.display="block";
+  try{ v.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){}
+}
+function closeEndReport(){ window.__currentReport=null; var v=document.getElementById("reportPrintView"); if(v) v.style.display="none"; }
+/* Nom du fichier PDF : NomDuTechnicien_AAAA-MM-JJ_HHhMM — date du quart + heure de l'enregistrement. */
+function endReportFileName(r){
+  var tech=String(r.tech||"Technicien").replace(/[^A-Za-z0-9À-ÿ_-]+/g,"_").replace(/^_+|_+$/g,"") || "Technicien";
+  var parts=String(r.date||"").split("/");
+  var iso = parts.length===3 ? parts[2]+"-"+parts[1]+"-"+parts[0] : String(r.date||"").replace(/\//g,"-");
+  var now=new Date();
+  var hh=String(now.getHours()).padStart(2,"0"), mm=String(now.getMinutes()).padStart(2,"0");
+  return tech+"_"+iso+"_"+hh+"h"+mm;
+}
+function printEndReport(){
+  var r=window.__currentReport;
+  var oldTitle=document.title;
+  var name = r ? endReportFileName(r) : "Releve_des_parametres";
+  document.title=name;
+  var restored=false;
+  var restore=function(){ if(restored) return; restored=true; document.title=oldTitle; try{ window.removeEventListener("afterprint", restore); }catch(e){} };
+  try{ window.addEventListener("afterprint", restore); }catch(e){}
+  setTimeout(function(){ try{ window.print(); }catch(e){} }, 50);
+  setTimeout(restore, 15000);
+}
+function regenEndReport(id){
+  var r=endReports.find(function(x){ return x.id===id; }); if(!r) return;
+  var s={name:r.tech, date:r.date, start:r.start, dur:r.end && r.start ? (function(){ var m=minutesOf(r.end)-minutesOf(r.start); if(m<=0) m+=1440; return (Math.floor(m/60)+":"+String(m%60).padStart(2,"0")); })() : "08:00"};
+  var rep=buildEndReport(s); rep.id=r.id; rep.key=r.key; rep.ship=r.ship;
+  var idx=endReports.findIndex(function(x){ return x.id===id; }); endReports[idx]=rep;
+  saveEndReports(); renderEndReports(); viewEndReport(id);
+}
+async function delEndReport(id){
+  if(!(await askChefPw("supprimer un rapport de fin de quart"))) return;
+  endReports=endReports.filter(function(x){ return x.id!==id; });
+  saveEndReports(); renderEndReports();
+}
+function parseDurToHours(v){ if(v==null) return NaN; var s=String(v).trim(); if(!s) return NaN; if(s.indexOf(":")>=0){ var parts=s.split(":"); var hh=parseInt(parts[0],10)||0, mm=parseInt(parts[1],10)||0; return hh + mm/60; } return parseFloat(s); }
+function durToTimeStr(v){ if(v==null) return ""; var s=String(v).trim(); if(!s) return ""; if(s.indexOf(":")>=0){ var pp=s.split(":"); return String(parseInt(pp[0],10)).padStart(2,"0")+":"+String(parseInt(pp[1],10)||0).padStart(2,"0"); } var h=parseDurToHours(s); if(!(h>0)) return ""; var hh2=Math.floor(h), mm2=Math.round((h-hh2)*60); if(mm2===60){hh2++;mm2=0;} return String(hh2).padStart(2,"0")+":"+String(mm2).padStart(2,"0"); }
+function formatDur(v){ var s=durToTimeStr(v); if(!s) return "?"; var pp=s.split(":"); return parseInt(pp[0],10)+"h"+pp[1]; }
+function lockChef(){ window.__techEditVisible=false; if(window.__chefTimer){ clearTimeout(window.__chefTimer); window.__chefTimer=null; } updateTechEditVisibility(); renderTechManage(); }
+function askChefPw(action){
+  return new Promise(function(resolve){
+    var stored=chefPwGet();
+    var modal=document.getElementById("chefPwModal");
+    var text=document.getElementById("chefPwModalText");
+    var input=document.getElementById("chefPwModalInput");
+    var err=document.getElementById("chefPwModalErr");
+    text.textContent = stored ? ("Pour : "+action+" — le pass est demandé à chaque action.") : ("Crée ton mot de passe pour : "+action);
+    err.textContent="";
+    input.value=""; input.type="password";
+    modal.style.display="flex";
+    window.__chefPwModalResolve=resolve;
+    window.__chefPwModalIsCreate=!stored;
+    input.onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); chefPwModalOk(); } };
+    setTimeout(function(){ input.focus(); },50);
+  });
+}
+function chefPwModalOk(){
+  var input=document.getElementById("chefPwModalInput");
+  var err=document.getElementById("chefPwModalErr");
+  var v=input.value.trim();
+  var resolve=window.__chefPwModalResolve;
+  if(window.__chefPwModalIsCreate){
+    if(!v){ err.textContent="⚠️ Mets un mot de passe."; return; }
+    chefPwSet(v);
+    closeChefPwModal(); if(resolve) resolve(true);
+  } else {
+    if(v!==chefPwGet()){ err.textContent="❌ Pass chef faux. Seul le chef mécanicien peut modifier."; input.value=""; input.focus(); return; }
+    closeChefPwModal(); if(resolve) resolve(true);
   }
 }
-setInterval(cloudCheckForRemoteChanges, 5000);
-window.addEventListener('online', () => {
-  if (currentUser && ['admin','staff'].includes(currentUser.role)) {
-    cloudStatus('Internet rétabli : reprise de la synchronisation…');
-    cloudCheckForRemoteChanges();
-    if (cloudPending) window.stockCloudSyncNow();
+function chefPwModalCancel(){ closeChefPwModal(); var r=window.__chefPwModalResolve; if(r) r(false); }
+function closeChefPwModal(){ var m=document.getElementById("chefPwModal"); if(m) m.style.display="none"; window.__chefPwModalResolve=null; }
+function toggleChefPwModalEye(){ var i=document.getElementById("chefPwModalInput"); if(i) i.type = (i.type==="password" ? "text" : "password"); }
+async function setChefPw(){
+  var v=document.getElementById("chefPwNew").value.trim();
+  var stored=chefPwGet();
+  if(stored){ if(!(await askChefPw("changer le mot de passe du chef"))) return; }
+  if(!v){document.getElementById("chefPwMsg").textContent=" ⚠️ Mets un mot de passe.";return;}
+  chefPwSet(v); document.getElementById("chefPwNew").value=""; document.getElementById("chefPwMsg").textContent=" ✅ Pass chef enregistré.";
+}
+function askPwFor(name,action){return askChefPw(action);}
+function needCurrentPw(action){return askChefPw(action);}
+function updateTechEditVisibility(){
+  var f=document.getElementById("techEditForm"); if(f) f.style.display = window.__techEditVisible ? "" : "none";
+}
+function unlockTechEdit(){
+  var pwField=document.getElementById("techUnlockPw");
+  var pwTyped=pwField ? pwField.value.trim() : "";
+  var msg=document.getElementById("techUnlockMsg");
+  var stored=chefPwGet();
+  if(!stored){
+    if(!pwTyped){ msg.textContent=" ⚠️ Tape un pass chef : il sera créé."; return; }
+    chefPwSet(pwTyped);
+  } else {
+    if(pwTyped!==stored){ msg.textContent=" ❌ Pass chef faux. Seul le chef peut modifier la liste."; return; }
   }
-});
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && currentUser && ['admin','staff'].includes(currentUser.role)) cloudCheckForRemoteChanges();
-});
-
-window.stockCloudQueue = function () {
-  if (!cloudReady || cloudApplying || !currentUser || !['admin','staff'].includes(currentUser.role)) return;
-  cloudPending = true;
-  cloudStatus('Modification enregistrée localement. Envoi vers Supabase…');
-  if (cloudTimer) clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(async () => {
-    try {
-      await cloudWrite();
-    } catch (e) {
-      cloudStatus('Échec temporaire de synchronisation : ' + (e.message || 'erreur réseau') + '. Nouvelle tentative automatique…');
-      if (cloudTimer) clearTimeout(cloudTimer);
-      cloudTimer = setTimeout(async function retryCloudWrite() {
-        if (!cloudReady || !currentUser || !['admin','staff'].includes(currentUser.role) || !cloudPending) return;
-        try { await cloudWrite(); }
-        catch (retryError) {
-          cloudStatus('Synchronisation toujours en attente : ' + (retryError.message || 'connexion indisponible') + '. Nouvelle tentative automatique…');
-          cloudTimer = setTimeout(retryCloudWrite, 5000);
-        }
-      }, 5000);
+  if(pwField) pwField.value="";
+  window.__techEditVisible=true;
+  msg.textContent=" ✅ Boutons affichés — chaque clic sur Modifier / Supprimer / Enregistrer redemandera le pass.";
+  updateTechEditVisibility(); renderTechManage();
+  if(window.__chefTimer) clearTimeout(window.__chefTimer);
+  window.__chefTimer=setTimeout(function(){ window.__techEditVisible=false; updateTechEditVisibility(); renderTechManage(); var mm=document.getElementById("techUnlockMsg"); if(mm) mm.textContent=" 🔒 Boutons masqués (60 s). Retape le pass chef."; }, 60000);
+}
+function goToAddTech(){
+  hideSuggest();
+  var typed="";
+  try{ typed=document.getElementById("techName").value.trim(); }catch(e){}
+  editingTech=-1;
+  var box=document.getElementById("box-manage-tech");
+  if(box && box.classList.contains("hidden")){ try{ toggleBox("box-manage-tech"); }catch(e){ box.classList.remove("hidden"); } }
+  var nameField=document.getElementById("techEditName");
+  if(nameField){ nameField.value=typed; }
+  var msg=document.getElementById("techEditMsg");
+  if(msg){ msg.textContent = typed ? " ✍️ Ajout de « "+typed+" » : tape le pass chef, puis Enregistrer." : " ✍️ Tape le nouveau nom, puis le pass chef, puis Enregistrer."; }
+  try{ box.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){}
+  var pwField=document.getElementById("techUnlockPw");
+  if(pwField){ setTimeout(function(){ pwField.focus(); }, 300); }
+}
+techs=techs.map(x=>typeof x==="string"?x:x.name);
+if(!devices.length){devices=[{name:"Moteur 1",params:PARAMS.map(p=>p[0]),color:"#dc2626"},{name:"Moteur 2",params:PARAMS.map(p=>p[0]),color:"#2563eb"},{name:"Pompe eau de mer",params:["p_mer","t_mer"],color:"#059669"}];saveDevices();}
+function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem("cq_theme",document.body.classList.contains("dark")?"dark":"light")}
+if(localStorage.getItem("cq_theme")==="light")document.body.classList.remove("dark");
+function saveDevices(){localStorage.setItem("cq_devices",JSON.stringify(devices));try{if(window.__pushCloud)window.__pushCloud();}catch(e){}}
+function saveReleves(){localStorage.setItem("cq_releves",JSON.stringify(releves));try{if(window.__pushCloud)window.__pushCloud();}catch(e){}}
+function saveTechs(){localStorage.setItem("cq_techs",JSON.stringify(techs));try{if(window.__pushCloud)window.__pushCloud();}catch(e){}}
+function saveParams(){localStorage.setItem("cq_params",JSON.stringify(PARAMS));try{if(window.__pushCloud)window.__pushCloud();}catch(e){}}
+function toggleBox(id){let box=document.getElementById(id);if(!box)return;let arrow=document.getElementById("arrow-"+id);let wasHidden=box.classList.contains("hidden");box.classList.toggle("hidden");if(arrow)arrow.textContent=wasHidden?"▲":"▼";if(wasHidden){if(id==="box-releve")renderReleveFields();if(id==="box-hist")renderHistory();if(id==="box-fiches")renderTechList();if(id==="box-graph")renderGraph();if(id==="box-tech")renderTechManage();if(id==="box-dev"){renderParamManage();renderChecks();}}}
+function devColorOf(d,i){return d.color||["#dc2626","#2563eb","#059669","#f97316","#7c3aed","#06b6d4","#eab308","#ec4899"][i%8];}
+function setDevColor(c){document.getElementById("devColor").value=c;}
+// ---------- TECHNICIENS : ajouter / modifier / supprimer ----------
+function renderTechManage(){document.getElementById("techManage").innerHTML=techs.map((t,i)=>{let tn=techName(t);return `<div class="dev"><div><b>${tn}</b><br><small>${releves.filter(r=>r.tech===tn).length} relevé(s)</small></div><div><button class="mini orange" onclick="editTech(${i})">Modifier</button><button class="mini danger" onclick="delTech(${i})">Supprimer</button></div></div>`;}).join("")||"<small>Aucun technicien pour l'instant. Crée-en un en haut.</small>";}
+async function editTech(i){
+  if(!(await askChefPw("modifier un technicien"))) return;
+if(!askPwFor(techName(techs[i]),"modifier ce technicien"))return;editingTech=i;document.getElementById("techEditName").value=techName(techs[i]);document.getElementById("techName").value=techName(techs[i]);document.getElementById("techEditMsg").textContent=" ✏️ Tu modifies : "+techName(techs[i])+" — change le nom puis clique Enregistrer.";document.getElementById("techEditName").focus();}
+async function saveTechEdit(){
+  try{
+    if(!window.__techEditVisible){ document.getElementById("techEditMsg").textContent=" ⚠️ Tape d'abord le pass chef dans « Montrer les boutons », puis Enregistrer."; return; }
+    var msgEl=document.getElementById("techEditMsg");
+    var isAdd = (editingTech<0);
+    if(!(await askChefPw(isAdd ? "ajouter un technicien" : "modifier un technicien"))) return;
+    let n=document.getElementById("techEditName").value.trim();
+    if(!n) n=document.getElementById("techName").value.trim();
+    if(!n){ msgEl.textContent=" ⚠️ Mets le nom du technicien à ajouter (en haut ou dans « Nouveau nom »)"; return; }
+    document.getElementById("techEditName").value=n;
+    if(isAdd){
+      if(findTech(n)>=0){ msgEl.textContent=" ⚠️ Ce technicien existe déjà."; return; }
+      techs.push(n); saveTechs();
+      msgEl.textContent=" ✅ Technicien ajouté : "+n+" — il reste enregistré même après fermeture. 🔒 boutons masqués, le pass sera redemandé pour la prochaine action.";
+    } else {
+      let old=techName(techs[editingTech]);
+      if(old!==n){
+        techs[editingTech]=n;
+        releves.forEach(r=>{if(r.tech===old)r.tech=n;});
+        if(currentShift&&currentShift.name===old){currentShift.name=n;localStorage.setItem("cq_shift",JSON.stringify(currentShift));document.getElementById("currentTech").textContent=n;}
+        saveTechs(); saveReleves();
+        msgEl.textContent=" ✅ "+old+" → "+n+" (modifié partout) — 🔒 boutons masqués, pass redemandé ensuite.";
+      } else {
+        msgEl.textContent=" Nom inchangé — 🔒 boutons masqués.";
+      }
+      editingTech=-1;
     }
-  }, 700);
-};
-window.stockCloudSyncNow = async function () {
-  if (!currentUser || !['admin','staff'].includes(currentUser.role)) {
-    cloudStatus('Connectez-vous avec un compte autorisé pour synchroniser les données de stock.');
-    alert('Connectez-vous avec un compte autorisé pour synchroniser le stock.');
+    document.getElementById("techEditName").value="";
+    window.__techEditVisible=false;
+    renderTechManage(); renderTechList(); renderTable(); renderHistory(); updateTopStatus(); updateTechEditVisibility();
+  }catch(err){
+    var m2=document.getElementById("techEditMsg"); if(m2) m2.textContent=" ❌ Erreur : "+(err&&err.message?err.message:err);
+  }
+}
+async function delTech(i){
+  if(!(await askChefPw("supprimer un technicien"))) return;
+let t=techName(techs[i]);if(!askPwFor(t,"supprimer ce technicien"))return;if(!confirm("Supprimer le technicien "+t+" ? Ses relevés resteront, mais avec le nom "+t+"."))return;techs.splice(i,1);if(currentShift&&currentShift.name===t){try{clearCurrentShiftOnly();}catch(e){}}if(editingTech===i)editingTech=-1;saveTechs();window.__techEditVisible=false;renderTechManage();updateTechEditVisibility();renderTechManage();renderTechList();}
+// ---------- PARAMETRES : ajouter / modifier / supprimer ----------
+  updateTechEditVisibility();
+  if(!window.__techEditVisible){ document.querySelectorAll("#techManage button").forEach(function(b){ b.remove(); }); }
+
+function renderParamManage(){document.getElementById("paramManage").innerHTML=PARAMS.map((p,i)=>`<div class="dev"><div><b>${p[1]}</b><br><small>Utilisé par ${devices.filter(d=>d.params.includes(p[0])).length} appareil(s)</small></div><div><button class="mini orange" onclick="editParam(${i})">Modifier</button><button class="mini danger" onclick="delParam(${i})">Supprimer</button></div></div>`).join("")||"<small>Aucun paramètre.</small>";}
+function editParam(i){editingParam=PARAMS[i][0];let label=PARAMS[i][1];let m=label.match(/^(.*) \((.*)\)$/);document.getElementById("paramName").value=m?m[1]:label;document.getElementById("paramUnit").value=m?m[2]:"";document.getElementById("paramMsg").textContent=" ✏️ Tu modifies : "+label+" — change puis clique Enregistrer.";document.getElementById("paramName").focus();}
+function addParam(){if(!needCurrentPw("ajouter un paramètre"))return;let n=document.getElementById("paramName").value.trim();if(!n){document.getElementById("paramMsg").textContent=" ⚠️ Mets le nom du paramètre";return;}let u=document.getElementById("paramUnit").value.trim();let label=u?n+" ("+u+")":n;let key="p_"+String(123456)+"_"+n.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10);PARAMS.push([key,label]);saveParams();document.getElementById("paramName").value="";document.getElementById("paramUnit").value="";document.getElementById("paramMsg").textContent=" ✅ Paramètre ajouté : "+label;editingParam=null;renderParamManage();renderChecks();}
+function saveParamEdit(){if(!needCurrentPw("modifier un paramètre"))return;if(!editingParam){document.getElementById("paramMsg").textContent=" ⚠️ Clique d'abord Modifier sur un paramètre, ou utilise + Ajouter pour un nouveau.";return;}let n=document.getElementById("paramName").value.trim();if(!n){document.getElementById("paramMsg").textContent=" ⚠️ Mets le nom";return;}let u=document.getElementById("paramUnit").value.trim();let label=u?n+" ("+u+")":n;let idx=PARAMS.findIndex(p=>p[0]===editingParam);if(idx>=0){PARAMS[idx][1]=label;saveParams();document.getElementById("paramMsg").textContent=" ✅ Paramètre modifié : "+label;}document.getElementById("paramName").value="";document.getElementById("paramUnit").value="";editingParam=null;renderParamManage();renderChecks();renderReleveFields();renderTable();}
+function delParam(i){if(!needCurrentPw("supprimer un paramètre"))return;let p=PARAMS[i];if(!confirm("Supprimer le paramètre "+p[1]+" ? Il ne sera plus proposé pour les appareils."))return;PARAMS.splice(i,1);devices.forEach(d=>{d.params=d.params.filter(k=>k!==p[0]);});saveParams();saveDevices();if(editingParam===p[0])editingParam=null;renderParamManage();renderChecks();renderDevices();renderReleveFields();}
+function renderChecks(){document.getElementById("devChecks").innerHTML=PARAMS.map(p=>`<label><input type="checkbox" value="${p[0]}" checked> ${p[1]}</label>`).join("")}
+function renderDevices(){let el=document.getElementById("devList");el.innerHTML=devices.map((d,i)=>`<div class="dev ${selected===i?"sel":""}" style="border-left:8px solid ${devColorOf(d,i)}" onclick="selectDev(${i})"><div><span class="dot" style="background:${devColorOf(d,i)}"></span><b>${d.name}</b><br><small>${d.params.map(k=>{let f=PARAMS.find(p=>p[0]===k);return f?f[1]:k;}).join(" • ")}</small></div><div><button onclick="event.stopPropagation();editDev(${i})">Modifier</button><button class="danger" onclick="event.stopPropagation();delDev(${i})">Supprimer</button></div></div>`).join("")||"<small>Aucun appareil. Ajoute-en un.</small>";
+let s=document.getElementById("histSelect");s.innerHTML=devices.map((d,i)=>`<option value="${i}">${d.name}</option>`).join("");let g=document.getElementById("graphDev");if(g){let old=g.value;g.innerHTML=devices.map((d,i)=>`<option value="${i}">${d.name}</option>`).join("");if(old!=="")g.value=old;}renderHistory();renderGraph();}
+function selectDev(i){selected=i;renderDevices();renderReleveFields();}
+function editDev(i){if(!needCurrentPw("modifier un appareil"))return;editing=i;document.getElementById("devName").value=devices[i].name;document.getElementById("devColor").value=devColorOf(devices[i],i);document.querySelectorAll("#devChecks input").forEach(c=>c.checked=devices[i].params.includes(c.value));}
+function delDev(i){if(!needCurrentPw("supprimer un appareil"))return;if(!confirm("Supprimer "+devices[i].name+" ?"))return;devices.splice(i,1);if(selected===i)selected=null;saveDevices();renderDevices();renderReleveFields();}
+function addDevice(){if(!needCurrentPw("ajouter / modifier un appareil"))return;let n=document.getElementById("devName").value.trim();if(!n){document.getElementById("devMsg").textContent=" Mets le nom de l'appareil";return;}
+let ps=[...document.querySelectorAll("#devChecks input:checked")].map(c=>c.value);let col=document.getElementById("devColor").value||"#2563eb";if(editing!==null){devices[editing]={name:n,params:ps,color:col};editing=null;}else devices.push({name:n,params:ps,color:col});
+document.getElementById("devName").value="";document.getElementById("devColor").value="#2563eb";document.getElementById("devMsg").textContent=" Appareil enregistré ✓";saveDevices();renderDevices();}
+function renderReleveFields(){let name=document.getElementById("selectedName");if(selected===null){name.textContent="👆 Clique d'abord sur un appareil (onglet 2)";document.getElementById("releveFields").innerHTML="";return;}
+let d=devices[selected];name.textContent=d.name;document.getElementById("releveFields").innerHTML=d.params.map(k=>{let f=PARAMS.find(p=>p[0]===k);let lab=f?f[1]:k;return `<div><label>${lab}</label><input data-k="${k}" type="number" step="0.1" placeholder="-"></div>`}).join("");}
+
+function shiftEndDate(){ return shiftEndOf(currentShift); }
+function clearCurrentShiftOnly(){
+  currentShift=null;
+  try{localStorage.removeItem('cq_shift');}catch(e){}
+  try{document.getElementById('currentTech').textContent='';}catch(e){}
+  try{document.getElementById('endTime').textContent='-';}catch(e){}
+  try{document.getElementById('remaining').textContent='-';}catch(e){}
+}
+function endShift(){
+  if(!currentShift||!currentShift.name) return;
+  if(!confirm('Arrêter le quart de '+currentShift.name+' ? Le compteur s\u2019arrête, son nom ne s\u2019affichera plus en haut. Les relevés restent.')) return;
+  try{ generateReportForShift(currentShift); }catch(e){}
+  clearCurrentShiftOnly(); updateTopStatus();
+}
+function updateTopStatus(){
+  var bar=document.getElementById('topStatus'); if(!bar) return;
+  var end=shiftEndDate();
+  var show=false;
+  if(currentShift && currentShift.name && String(currentShift.name).trim() && end && new Date() < end) show=true;
+  if(!show){
+    try{ if(currentShift && currentShift.name && end && new Date()>=end){ generateReportForShift(currentShift); } }catch(e){}
+    clearCurrentShiftOnly();
+    bar.style.display='none';
     return;
   }
-  try {
-    cloudStatus('Synchronisation en cours…');
-    await cloudWrite(true);
-    alert('Synchronisation terminée.');
-  } catch (e) {
-    cloudPending = true;
-    cloudStatus('Échec de synchronisation : ' + (e.message || 'erreur réseau') + '. Une nouvelle tentative sera effectuée automatiquement.');
-    alert('Synchronisation impossible : ' + (e.message || 'erreur réseau'));
-  }
-};
+  bar.style.display='';
+  document.getElementById('currentTech').textContent = currentShift.name + ' - '+currentShift.date+' '+ (currentShift.start||'') + ' ('+formatDur(currentShift.dur)+')';
+  document.getElementById('endTime').textContent = end.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  var diff=end-new Date();
+  var hh=Math.floor(diff/3600000), mm=Math.floor((diff%3600000)/60000), ss=Math.floor((diff%60000)/1000);
+  document.getElementById('remaining').textContent = hh+'h '+String(mm).padStart(2,'0')+'min '+String(ss).padStart(2,'0')+'s';
+}
+function calcEnd(){
+  var st, durH;
+  if(currentShift && currentShift.start && parseDurToHours(currentShift.dur)>0){ st=currentShift.start; durH=parseDurToHours(currentShift.dur); }
+  else { st=document.getElementById("startTime").value; durH=parseDurToHours(document.getElementById("duration").value); }
+  if(!st||!(durH>0)){return;}
+  let [h,m]=st.split(":").map(Number);let d=new Date();d.setHours(h,m,0,0);d.setMinutes(d.getMinutes()+durH*60);
+}
+document.getElementById("startTime").addEventListener("change",calcEnd);document.getElementById("duration").addEventListener("input",calcEnd);
+function startShift(){
+  let n=document.getElementById("techName").value.trim();
+  let st=document.getElementById("startTime").value;
+  let durRaw=document.getElementById("duration").value;
+  let durH=parseDurToHours(durRaw);
+  if(!n){document.getElementById("techMsg").textContent=" ⚠️ Mets le nom du technicien (obligatoire)";document.getElementById("techName").focus();return;}
+  if(!st){document.getElementById("techMsg").textContent=" ⚠️ Mets l'heure de début (obligatoire)";document.getElementById("startTime").focus();return;}
+  if(!durRaw||!(durH>0)){document.getElementById("techMsg").textContent=" ⚠️ Mets la durée du quart (obligatoire, en heures:minutes, ex : 08:00)";document.getElementById("duration").focus();return;}
+  let idx=findTech(n);
+  if(idx<0){document.getElementById("techMsg").textContent=" ⚠️ « "+n+" » n'existe pas. Demande au chef mécanicien de l'ajouter dans « Gérer les techniciens », puis recommence.";return;}
+  currentShift={name:n,start:st,dur:durToTimeStr(durRaw),date:new Date().toLocaleDateString("fr-FR")};
+  localStorage.setItem("cq_shift",JSON.stringify(currentShift));
+  document.getElementById("currentTech").textContent=n+" - "+currentShift.date+" "+currentShift.start+" ("+formatDur(currentShift.dur)+")";
+  document.getElementById("techMsg").textContent=" Quart démarré ✓";
+  updateTopStatus();renderTechList();renderTechManage();calcEnd();
+}
+function renderTechList(){document.getElementById("techList").innerHTML=techs.map((t,i)=>{t=techName(t);let list=releves.filter(r=>r.tech===t);return `<div class="dev" onclick="showTechByIndex(${i})"><div><b>${t}</b><br><small>${list.length} relevé(s) - clique pour voir sa fiche</small></div><span>👁️ Voir</span></div><div id="tech-detail-${i}"></div>`}).join("")||"Aucun technicien.";}
+function showTechByIndex(i){let t=techName(techs[i]);let list=releves.filter(r=>r.tech===t);document.getElementById("tech-detail-"+i).innerHTML=list.length?list.map(r=>`<div style="border:1px solid var(--border);padding:8px;border-radius:8px;margin:6px 0"><b>${r.date} ${r.time} - ${r.device}</b><br>${formatVals(r.vals)}${r.remarque?"<br>Remarque: "+r.remarque:""}</div>`).join(""):"<small>Aucun relevé pour ce technicien.</small>";}
+function formatVals(v){return Object.entries(v).map(([k,val])=>{let f=PARAMS.find(p=>p[0]===k);return `${f?f[1]:k}: <b>${val}</b>`}).join(" | ")}
+function isAlert(vals){return (vals.t_huile&&vals.t_huile>85)||(vals.ed_haute&&vals.ed_haute>90)||(vals.p_mer&&(vals.p_mer<1||vals.p_mer>6))||(vals.p_huile&&(vals.p_huile<2||vals.p_huile>8))}
+function saveReleve(){if(selected===null){document.getElementById("saveMsg").textContent=" Clique d'abord sur un appareil (onglet 2)";return;}
+let vals={};document.querySelectorAll("#releveFields input").forEach(i=>{if(i.value!=="")vals[i.dataset.k]=i.value});
+if(!Object.keys(vals).length&&!document.getElementById("remarque").value){document.getElementById("saveMsg").textContent=" Remplis au moins une valeur";return;}
+let now=new Date();let r={tech:currentShift?currentShift.name:document.getElementById("techName").value||"Sans nom",date:now.toLocaleDateString("fr-FR"),time:document.getElementById("releveTime").value||now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),device:devices[selected].name,vals,remarque:document.getElementById("remarque").value};
+if(editingReleve>=0){releves[editingReleve]={...releves[editingReleve],vals:r.vals,remarque:r.remarque,time:r.time};editingReleve=-1;document.getElementById("saveMsg").textContent=" ✅ Relevé modifié ✓";}else{releves.unshift(r);document.getElementById("saveMsg").textContent=" Relevé enregistré ✓";}saveReleves();document.querySelectorAll("#releveFields input").forEach(i=>i.value="");document.getElementById("remarque").value="";renderTable();renderTechList();renderTechManage();renderHistory();if(!document.getElementById('box-graph').classList.contains('hidden'))renderGraph();}
+function renderTable(){let list=releves;if(!list.length){document.getElementById("tableWrap").innerHTML="<small>Aucun relevé pour ce quart.</small>";return;}
+let cols=PARAMS.map(p=>p[0]);let used=cols.filter(c=>list.some(r=>r.vals[c]!==undefined));
+let rows=list.map((r,i)=>{let di=devices.findIndex(d=>d.name===r.device);let col=di>=0?devColorOf(devices[di],di):"#2563eb";return `<tr class="${isAlert(r.vals)?"alert2":""}" style="border-top:4px solid ${col}"><td><div class="colorbar" style="background:${col}"></div></td><td>${r.time}</td><td><span class="dot" style="background:${col}"></span>${r.device}</td><td>${r.tech}</td>${used.map(c=>`<td>${r.vals[c]??"-"}</td>`).join("")}<td>${r.remarque||"-"}</td><td><button onclick="editReleve(${i})">Modifier</button> <button class="danger" onclick="delReleve(${i})">X</button></td></tr>`;}).join("");
+document.getElementById("tableWrap").innerHTML=`<table><tr><th>Barre</th><th>Heure</th><th>Appareil</th><th>Technicien</th>${used.map(c=>{let f=PARAMS.find(p=>p[0]===c);return `<th>${f?f[1]:c}</th>`}).join("")}<th>Remarque</th><th></th></tr>${rows}</table>`;}
+let editingReleve=-1;
+function editReleve(i){let r=releves[i];if(!askPwFor(r.tech,"modifier ce relevé"))return;editingReleve=i;selected=devices.findIndex(d=>d.name===r.device);renderDevices();renderReleveFields();document.querySelectorAll("#releveFields input").forEach(inp=>{if(r.vals[inp.dataset.k]!==undefined)inp.value=r.vals[inp.dataset.k];});document.getElementById("remarque").value=r.remarque||"";document.getElementById("releveTime").value=r.time;document.getElementById("saveMsg").textContent=" ✏️ Tu modifies le relevé de "+r.tech+" ("+r.device+" "+r.time+") — change les valeurs puis Enregistrer.";toggleBoxForce("box-releve");document.getElementById("box-releve").scrollIntoView({behavior:"smooth"});}
+function toggleBoxForce(id){let box=document.getElementById(id);if(box.classList.contains("hidden"))toggleBox(id);}
+function delReleve(i){let r=releves[i];if(!askPwFor(r.tech,"supprimer ce relevé"))return;if(!confirm("Supprimer ce relevé ?"))return;releves.splice(i,1);saveReleves();renderTable();renderTechList();renderTechManage();renderHistory();}
+function renderHistory(){let idx=document.getElementById("histSelect").value;if(idx===""||!devices[idx]){document.getElementById("history").innerHTML="";return;}
+let name=devices[idx].name;let list=releves.filter(r=>r.device===name);document.getElementById("history").innerHTML=list.length?list.map(r=>{let di=devices.findIndex(d=>d.name===r.device);let col=di>=0?devColorOf(devices[di],di):"#2563eb";return `<div style="border:1px solid var(--border);padding:8px;border-radius:8px;margin:6px 0"><span class="dot" style="background:${col}"></span><b>${r.date} ${r.time} - ${r.tech}</b><br>${formatVals(r.vals)}${r.remarque?"<br>Remarque: "+r.remarque:""}</div>`}).join(""):"<small>Aucun relevé pour "+name+"</small>";}
+function clearShift(){
+  if(!confirm("Effacer le quart en cours ? Les relevés restent dans l'historique par appareil."))return;
+  try{ generateReportForShift(currentShift); }catch(e){}
+  clearCurrentShiftOnly(); document.getElementById("tableWrap").innerHTML="<small>Quart effacé.</small>"; updateTopStatus();
+}
+let techInput=document.getElementById("techName");techInput.addEventListener("focus",showSuggest);techInput.addEventListener("input",showSuggest);techInput.addEventListener("click",showSuggest);techInput.addEventListener("input",()=>{var e=document.getElementById("techEditName"); if(e) e.value=techInput.value;});
+function showSuggest(){let v=techInput.value.toLowerCase();let list=techs.map(techName).filter(t=>t.toLowerCase().includes(v));let s=document.getElementById("suggest");s.style.display="block";s.innerHTML=list.map(t=>`<div onclick="pickTechByIndex(${findTech(t)})">${t}</div>`).join("")+'<div onclick="goToAddTech()">+ Nouveau nom : taper et créer</div>';}
+function pickTechByIndex(i){techInput.value=techName(techs[i]);hideSuggest();}
+function hideSuggest(){document.getElementById("suggest").style.display="none";}
+document.addEventListener("click",e=>{if(!e.target.closest(".tech-list"))hideSuggest();});
+document.getElementById("releveTime").value=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+renderChecks();renderDevices();renderReleveFields();renderTable();renderTechList();renderTechManage();renderParamManage();
+let savedShift=JSON.parse(localStorage.getItem("cq_shift")||"null");
+if(savedShift){ currentShift=savedShift; if(!shiftEndDate() || new Date()>=shiftEndDate()){ try{ if(shiftEndDate() && new Date()>=shiftEndDate()) generateReportForShift(savedShift); }catch(e){} clearCurrentShiftOnly(); } else { document.getElementById("currentTech").textContent=savedShift.name+" - "+savedShift.date; try{if(savedShift.start)document.getElementById("startTime").value=savedShift.start;}catch(e){} try{if(savedShift.dur)document.getElementById("duration").value=durToTimeStr(savedShift.dur);}catch(e){} } }
+updateTopStatus(); renderBottomName(); updateChefPwState(); renderEndReports(); updateTopStatus();
+setInterval(()=>{updateTopStatus();maybeGenerateEndReport();let st=document.getElementById("startTime").value,dur=parseDurToHours(document.getElementById("duration").value);if(!st||!dur){document.getElementById("remaining").textContent="-";return;}let [h,m]=st.split(":").map(Number);let now=new Date();let end=new Date();end.setHours(h,m,0,0);end.setMinutes(end.getMinutes()+dur*60);let diff=end-now;if(diff<=0){document.getElementById("remaining").textContent="Quart terminé";return;}let hh=Math.floor(diff/3600000),mm=Math.floor((diff%3600000)/60000),ss=Math.floor((diff%60000)/1000);document.getElementById("remaining").textContent=hh+"h "+String(mm).padStart(2,"0")+"min "+String(ss).padStart(2,"0")+"s";},1000);
+function graphParamOptions(){let di=parseInt(document.getElementById("graphDev").value||"0");let d=devices[di];if(!d)return;let sel=document.getElementById("graphParam");let old=sel.value;sel.innerHTML=d.params.map(k=>{let f=PARAMS.find(p=>p[0]===k);return `<option value="${k}">${f?f[1]:k}</option>`}).join("");if(d.params.includes(old))sel.value=old;}
+function renderGraph(){let devSel=document.getElementById("graphDev");if(!devSel||!devices.length)return;let di=parseInt(devSel.value||"0");if(!devices[di])di=0;devSel.value=di;graphParamOptions();let d=devices[di];let param=document.getElementById("graphParam").value||d.params[0];let col=devColorOf(d,di);let label=PARAMS.find(p=>p[0]===param);document.getElementById("graphTitle").innerHTML='<span class="dot" style="background:'+col+'"></span>'+d.name+' — '+(label?label[1]:param);let list=releves.filter(r=>r.device===d.name&&r.vals[param]!==undefined).slice().reverse();let canvas=document.getElementById("graphCanvas");let ctx=canvas.getContext("2d");let W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);if(!list.length){ctx.fillStyle="#888";ctx.font="18px Arial";ctx.fillText("Aucun relevé pour ce paramètre pour l'instant.",20,40);document.getElementById("graphStats").textContent="";document.getElementById("graphLegend").innerHTML="";document.getElementById("graphPoints").innerHTML="<small>Fais des relevés, la courbe va se dessiner toute seule.</small>";return;}let vals=list.map(r=>parseFloat(r.vals[param]));let mn=Math.min(...vals),mx=Math.max(...vals);if(mn===mx){mn-=1;mx+=1;}let padL=55,padR=15,padT=15,padB=35;let x=i=>padL+(W-padL-padR)*(list.length===1?0.5:i/(list.length-1));let y=v=>padT+(H-padT-padB)*(1-(v-mn)/(mx-mn));ctx.strokeStyle="rgba(128,128,128,0.3)";ctx.fillStyle="#888";ctx.font="12px Arial";ctx.lineWidth=1;for(let g=0;g<=4;g++){let v=mn+(mx-mn)*g/4;let yy=y(v);ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(W-padR,yy);ctx.stroke();ctx.fillText(String(Math.round(v*10)/10),5,yy+4);}ctx.fillText("Ancien",padL,H-8);ctx.fillText("Récent",W-60,H-8);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();list.forEach((r,i)=>{if(i===0)ctx.moveTo(x(i),y(vals[i]));else ctx.lineTo(x(i),y(vals[i]));});ctx.stroke();list.forEach((r,i)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(x(i),y(vals[i]),5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x(i),y(vals[i]),2,0,Math.PI*2);ctx.fill();});ctx.fillStyle=col;ctx.font="bold 16px Arial";ctx.fillText("Dernier : "+vals[vals.length-1],padL+10,padT+18);document.getElementById("graphStats").innerHTML=" &nbsp;|&nbsp; <b>"+list.length+" relevé(s)</b> &nbsp;|&nbsp; Min : <b>"+mn+"</b> &nbsp;|&nbsp; Max : <b>"+mx+"</b> &nbsp;|&nbsp; Premier : <b>"+vals[0]+"</b> &nbsp;|&nbsp; Dernier : <b>"+vals[vals.length-1]+"</b>";document.getElementById("graphLegend").innerHTML=list.map((r,i)=>`<span><span class="dot" style="background:${col}"></span>${r.date} ${r.time} (${r.tech}) : <b>${vals[i]}</b></span>`).join("");document.getElementById("graphPoints").innerHTML="<small>Évolution : "+(vals[vals.length-1]>vals[0]?"📈 En hausse de "+(Math.round((vals[vals.length-1]-vals[0])*10)/10):vals[vals.length-1]<vals[0]?"📉 En baisse de "+(Math.round((vals[0]-vals[vals.length-1])*10)/10):"➡️ Stable")+" depuis le premier relevé.</small>";}
+function exportData(){let data={params:PARAMS,devices:devices,releves:releves,techs:techs,shift:currentShift,savedAt:new Date().toISOString()};let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="releve-des-parametres-sauvegarde.json";a.click();URL.revokeObjectURL(a.href);document.getElementById("saveDataMsg").textContent=" ✅ Sauvegarde téléchargée ✓";}
+function importData(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!d.devices||!d.releves)throw new Error("fichier invalide");if(!needCurrentPw("restaurer une sauvegarde"))return;PARAMS=d.params||PARAMS;devices=d.devices;releves=d.releves;techs=(d.techs||[]).map(x=>typeof x==="string"?x:x.name);saveParams();saveDevices();saveReleves();saveTechs();document.getElementById("saveDataMsg").textContent=" ✅ Sauvegarde restaurée. La page va se recharger.";setTimeout(()=>location.reload(),800);}catch(err){document.getElementById("saveDataMsg").textContent=" ❌ Fichier invalide.";}};rd.readAsText(f);e.target.value="";}
+async function resetAllData(){if(!needCurrentPw("réinitialiser TOUTES les données"))return;if(!confirm("⚠️ VRAIMENT tout effacer ? Appareils, techniciens, relevés, paramètres. C'est définitif. Fais d'abord une sauvegarde !"))return;if(prompt("Pour confirmer, tape EFFACER")==="EFFACER"){try{if(window.__clearCloud) await window.__clearCloud();}catch(e){} localStorage.clear();location.reload();}else{document.getElementById("saveDataMsg").textContent=" Réinitialisation annulée.";}}
 
-// Les comptes du personnel utilisent Supabase Auth et le profil cloud partagé.
+function showCarnetSync(){if(!needCurrentPw("voir la synchronisation"))return;document.getElementById('carnetSyncPanel').classList.remove('hidden');}
+function saveCarnetSync(){const v=document.getElementById('fbConfigCarnet').value.trim();if(!v){alert('Colle d\'abord ta config Firebase');return;}try{JSON.parse(v);}catch(e){alert('JSON invalide. Colle l\'objet complet entre { }');return;}localStorage.setItem('carnetFirebaseConfig',v);document.getElementById('carnetSyncState').textContent='Synchro : config enregistrée, connexion...';if(window.__startCarnetSync)window.__startCarnetSync();else document.getElementById("carnetSyncState").textContent="Synchro : réessaie dans 2 secondes";}
+function disableCarnetSync(){localStorage.removeItem('carnetFirebaseConfig');document.getElementById("carnetSyncState").textContent="Synchro : désactivée";alert('Synchro désactivée sur cet appareil.');}
+function pushCarnetNow(){try{if(window.__pushCloud)window.__pushCloud();}catch(e){}alert('Envoi demandé. Vérifie l\'état de synchro.');}
+try{const _s=localStorage.getItem('carnetFirebaseConfig');if(_s)document.getElementById('fbConfigCarnet').value=_s;}catch(e){}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('btnInstall').style.display='inline-block';});
+document.getElementById('btnInstall').addEventListener('click',async()=>{if(!deferredPrompt){alert("Sur ton téléphone : menu du navigateur > Ajouter à l'écran d'accueil / Installer l'application.");return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('btnInstall').style.display='none';});
+<script>function updateLocalDateTime(){var el=document.getElementById("localDateTime");if(!el)return;var d=new Date();var jours=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];var mois=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];var jj=String(d.getDate()).padStart(2,"0");var hh=String(d.getHours()).padStart(2,"0");var mm=String(d.getMinutes()).padStart(2,"0");var ss=String(d.getSeconds()).padStart(2,"0");el.textContent=jours[d.getDay()]+" "+jj+" "+mois[d.getMonth()]+" "+d.getFullYear()+" · "+hh+":"+mm+":"+ss;}updateLocalDateTime();setInterval(updateLocalDateTime,1000);</script></script><footer>Relevé des paramètres par Narivelo 2026</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  const CFG_KEY='carnetFirebaseConfig';
+  try{ if(new URLSearchParams(location.search).get('effacer')==='tout'){ try{localStorage.setItem('carnetForceClear','1');}catch(e){} } }catch(e){} const HARDCODED='{"apiKey":"AIzaSyD9Jv4rd3Q1sQBKlwaWw5d0vdqtjtde-kE","authDomain":"budget-f58d0.firebaseapp.com","projectId":"budget-f58d0","storageBucket":"budget-f58d0.firebasestorage.app","messagingSenderId":"108093284740","appId":"1:108093284740:web:bcbb3535cdef4c38357dd1","measurementId":"G-VMTWQYHGQP"}'; try{if(!localStorage.getItem(CFG_KEY)) localStorage.setItem(CFG_KEY, HARDCODED);}catch(e){} try{const _t=document.getElementById('fbConfigCarnet'); if(_t && !_t.value) _t.value=HARDCODED;}catch(e){}
+  function setState(t){const el=document.getElementById('carnetSyncState');if(el)el.textContent='Synchro : '+t;}
+  let db=null, unsub=null, pushTimer=null, lastPush=0;
+  function collect(){const out={};['cq_params','cq_devices','cq_releves','cq_techs','cq_theme','cq_chef_pw','cq_bottom_name','cq_reports'].forEach(k=>{try{out[k]=localStorage.getItem(k);}catch(e){}});return out;}
+  window.__clearCloud=async function(){try{if(!db)return; await db.collection('carnet').doc('carnet-principal').set({data:JSON.stringify({}), cleared:1, t:1});}catch(e){}};
+  window.__pushCloud=function(){if(!db)return;clearTimeout(pushTimer);pushTimer=setTimeout(async()=>{try{await db.collection('carnet').doc('carnet-principal').set({data:JSON.stringify(collect()),t:1}); lastPush=1;setState('synchronisé · '+new Date().toLocaleTimeString('fr-FR'));}catch(e){setState('erreur envoi : '+(e.message||e));}},800);};
+  function startSync(){
+    let raw='';try{raw=localStorage.getItem(CFG_KEY)||'';}catch(e){} if(!raw) raw='{"apiKey":"AIzaSyD9Jv4rd3Q1sQBKlwaWw5d0vdqtjtde-kE","authDomain":"budget-f58d0.firebaseapp.com","projectId":"budget-f58d0","storageBucket":"budget-f58d0.firebasestorage.app","messagingSenderId":"108093284740","appId":"1:108093284740:web:bcbb3535cdef4c38357dd1","measurementId":"G-VMTWQYHGQP"}';
+    if(!raw){setState('désactivée — colle ta config Firebase');return;}
+    let cfg;try{cfg=JSON.parse(raw);}catch(e){setState('config invalide');return;}
+    if(!cfg.apiKey||!cfg.projectId){setState('config incomplète');return;}
+    try{
+      setState('connexion...');
+      if(!window.firebase){setState('Firebase ne se charge pas — vérifie ta connexion internet');return;}
+      let app; try{ app=firebase.initializeApp(cfg,'carnet-sync'); }catch(e){ app=firebase.app('carnet-sync'); }
+      const auth=firebase.auth(app); db=firebase.firestore(app);
+      auth.onAuthStateChanged(async(user)=>{
+        if(!user){try{await auth.signInAnonymously();}catch(e){setState('Auth anonyme non activée dans Firebase > Authentication');}return;}
+        setState('connecté · en attente du cloud...');
+        try{ if(localStorage.getItem('carnetForceClear')==='1'){ localStorage.removeItem('carnetForceClear'); try{ await db.collection('carnet').doc('carnet-principal').set({data:JSON.stringify({}), cleared:1, t:1}); }catch(e){} ['cq_params','cq_devices','cq_releves','cq_techs','cq_theme','cq_chef_pw','cq_bottom_name','cq_reports','cq_shift'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}}); const b=document.createElement('div'); b.style.cssText='position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;padding:16px;text-align:center;font-weight:700;z-index:9999'; b.textContent='TABLETTE + CLOUD EFFACÉS — ferme et rouvre le Relevé des paramètres normalement'; document.body.prepend(b); setState('effacé — cloud + tablette'); return; } }catch(e){}
+        if(unsub)unsub();
+        unsub=db.collection('carnet').doc('carnet-principal').onSnapshot((snap)=>{
+          if(!snap.exists){setState('cloud vide — envoi de tes données locales...');window.__pushCloud();return;}
+          const d=snap.data();if(!d||!d.data)return; if(d.cleared){ try{['cq_params','cq_devices','cq_releves','cq_techs','cq_theme','cq_chef_pw','cq_bottom_name','cq_reports','cq_shift'].forEach(k=>localStorage.removeItem(k));}catch(e){} setState('données effacées depuis un autre appareil — recharge la page'); return; }
+          
+          try{
+            const cloud=JSON.parse(d.data||'{}')||{};
+            const local=collect();
+            if(JSON.stringify(cloud)===JSON.stringify(local)){setState('synchronisé');return;}
+            if(Object.keys(cloud).length===0)return;
+            Object.entries(cloud).forEach(([k,v])=>{if(v!==null&&v!==undefined){try{localStorage.setItem(k,v);}catch(e){}}});
+            setState('nouvelles données reçues — actualisation instantanée...');
+            try{
+              PARAMS = JSON.parse(localStorage.getItem('cq_params')||'[]');
+              devices = JSON.parse(localStorage.getItem('cq_devices')||'[]');
+              releves = JSON.parse(localStorage.getItem('cq_releves')||'[]');
+              techs = JSON.parse(localStorage.getItem('cq_techs')||'[]');
+              if(typeof renderDevices==='function') renderDevices();
+              if(typeof renderTechList==='function') renderTechList();
+              if(typeof renderTechManage==='function') renderTechManage();
+              if(typeof renderTable==='function') renderTable();
+              if(typeof renderHistory==='function') renderHistory();
+              if(typeof renderChecks==='function') renderChecks();
+              if(typeof renderParamManage==='function') renderParamManage();
+               if(typeof renderBottomName==='function') renderBottomName();
+               if(typeof updateChefPwState==='function') updateChefPwState();
+               if(typeof renderEndReports==='function') renderEndReports();
+              setState('synchronisé · mis à jour à l\'instant');
+            }catch(e){ setState('synchronisé — recharge si besoin'); }
+          }catch(e){}
+        },(e)=>setState('erreur lecture : '+(e.message||e)));
+      });
+    }catch(e){setState('erreur : '+(e.message||e));}
+  }
+  window.__startCarnetSync=startSync;
+  startSync();
+})();
 </script>
 </body></html>
