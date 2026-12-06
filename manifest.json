@@ -1,18 +1,1 @@
-{
-  "name": "Gestion de Stock",
-  "short_name": "Gestion Stock",
-  "description": "Gestion de stock - etiquettes et code QR",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1d4ed8",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "./icon-stockage.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
-}
+{"name":"Gestion de stock","short_name":"Stock","start_url":"./index.html","display":"standalone","background_color":"#172b4d","theme_color":"#172b4d","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
