@@ -1,1 +1,17 @@
-{"name":"Gestion de stock","short_name":"Stock","start_url":"./index.html","display":"standalone","background_color":"#172b4d","theme_color":"#1d4ed8","icons":[{"src":"./icon-stockage.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Gestion de stock",
+  "short_name": "Stock",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./icon-stockage.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
