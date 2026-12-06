@@ -799,4 +799,56 @@ window.stockCloudSyncNow = async function () {
 
 // Les comptes du personnel utilisent Supabase Auth et le profil cloud partagé.
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script></body></html>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+<!-- ===== AJOUT UNIQUEMENT : HORS-LIGNE + SYNCHRO FIREBASE (aucune ligne existante modifiée) ===== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// >>> COLLE ICI TA CONFIG FIREBASE POUR LE STOCK (ne pas réutiliser celle de SONDE GASOIL) <<<
+const firebaseConfig = {
+  apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",
+  authDomain: "stock-8e896.firebaseapp.com",
+  projectId: "stock-8e896",
+  storageBucket: "stock-8e896.firebasestorage.app",
+  messagingSenderId: "564178126888",
+  appId: "1:564178126888:web:da11aae770b83095074d1d"
+};
+const DBKEY = 'stock_manager_v1';
+let fbReady = false, fbApplying = false, fbLastJson = "";
+try {
+  const app = initializeApp(firebaseConfig);
+  const dbFs = getFirestore(app);
+  enableIndexedDbPersistence(dbFs).catch(()=>{});
+  const ref = doc(dbFs, "stock", "main");
+  const readLocal = () => { try { return localStorage.getItem(DBKEY) || ""; } catch(e){ return ""; } };
+  const applyRemote = (json) => {
+    if (!json || json === readLocal()) return;
+    fbApplying = true;
+    try { localStorage.setItem(DBKEY, json); location.reload(); }
+    catch(e){ fbApplying = false; }
+  };
+  fbLastJson = readLocal();
+  // Envoi vers Firebase quand le localStorage change (chaque sauvegarde de l'appli)
+  setInterval(() => {
+    if (!fbReady || fbApplying) return;
+    const cur = readLocal();
+    if (cur && cur !== fbLastJson) {
+      fbLastJson = cur;
+      setDoc(ref, { data: JSON.parse(cur), updatedAt: Date.now() }, { merge: false }).catch(()=>{});
+    }
+  }, 2000);
+  // Réception depuis un autre appareil
+  onSnapshot(ref, (snap) => {
+    if (!snap.exists()) {
+      const cur = readLocal();
+      if (cur) setDoc(ref, { data: JSON.parse(cur), updatedAt: Date.now() }).catch(()=>{});
+      fbReady = true; return;
+    }
+    fbReady = true;
+    const d = snap.data();
+    if (d && d.data) applyRemote(JSON.stringify(d.data));
+  }, () => { fbReady = true; });
+  window.addEventListener('online', () => { const cur = readLocal(); if (cur) setDoc(ref, { data: JSON.parse(cur), updatedAt: Date.now() }).catch(()=>{}); });
+} catch(e) { console.warn("Firebase stock non configuré :", e); }
+</script>
+</body></html>
