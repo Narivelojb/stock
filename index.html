@@ -484,9 +484,6 @@ window.enterApp = async function(){
     const h=await hash(p); db.passwordHash=h; db.users=[{id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:h}]; persist();
   }
   let user=db.users.find(u=>String(u.username||'').toUpperCase()===username && u.active!==false);
-  if(!user){
-    try { const s=await getDoc(fbRef); if(s.exists() && s.data()?.data){ cloudApplyData(s.data().data); window.cloudLastUpdated=s.data().updatedAt||null; user=db.users.find(u=>String(u.username||'').toUpperCase()===username && u.active!==false); } } catch(e) {}
-  }
   if(!user && username==='ADMIN' && db.passwordHash){ user={id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:db.passwordHash}; db.users.unshift(user); }
   if(!user || await hash(p)!==user.passwordHash){ errorBox.textContent='Identifiant ou mot de passe incorrect, ou compte désactivé.'; return; }
   currentUser=user;
