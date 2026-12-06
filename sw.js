@@ -1,4 +1,4 @@
-const CACHE='stock-v66-firebase-v1';
+const CACHE='stock-v67-firebase-v2';
 const FILES=['./','./index.html','./manifest.json','./icon-stockage.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
