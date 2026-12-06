@@ -86,7 +86,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:28
 <section id="stores" class="page"><h2>Magasins et emplacements</h2><div class="panel" style="margin-bottom:14px"><h3>Rechercher un magasin</h3><select id="storeArticleFilter" onchange="if(this.value)openStore(this.value);else closeStoreDetail()"><option value="">Choisir un magasin...</option></select><div class="small">Sélectionnez un magasin pour consulter ses articles et son stock.</div></div><div id="storeDetail" class="panel hidden" style="display:none;margin-bottom:14px"></div><div class="panel admin-only"><h3>Ajouter un magasin</h3><div class="row"><input id="storeName" placeholder="Nom du magasin"><input id="storeDesc" placeholder="Description / responsable"><button onclick="addStore()">Ajouter</button></div></div><div class="tablewrap" id="storeTable"></div></section>
 <section id="labels" class="page"><h2>Étiquettes</h2><div class="panel"><div class="grid"><div><label>Choisir un article</label><select id="labelArticle" onchange="renderLabel()"></select></div><div><label>Type d’étiquette</label><select id="labelFormat" onchange="renderLabel()"><option value="barcode">Code-barres</option><option value="qr">QR code</option></select></div></div><div id="printArea"><div class="labelprint" id="labelPreview">Sélectionnez un article</div></div><div class="actions"><button onclick="window.print()">Imprimer l'étiquette</button></div><p class="small">Choisissez un article puis le format souhaité. Chaque étiquette affiche le code, la désignation, la marque et la référence.</p></div></section>
 <section id="history" class="page"><h2>Historique des mouvements</h2><div class="row"><select id="historyFilter" onchange="renderHistory()"><option value="">Tous les mouvements</option><option value="in">Entrées (hors transferts)</option><option value="out">Sorties (hors transferts)</option><option value="transfer_sent">Transferts envoyés</option><option value="transfer_received">Transferts réceptionnés</option><option value="opening">Stocks initiaux</option></select><input id="historySearch" placeholder="Rechercher article, magasin, référence..." oninput="renderHistory()"></div><div class="tablewrap" id="historyTable"></div></section>
-<section id="settings" class="page"><h2>Paramètres et sécurité</h2><div class="panel admin-only"><h3>Nom de la société ou du navire</h3><p class="small">Ce nom s’affiche au milieu de l’en-tête, sur tous les appareils après synchronisation.</p><div class="grid"><div><label>Nom de la société ou du navire</label><input id="companyNameInput" placeholder="Ex. MV Example / Société Example"></div></div><div class="actions"><button onclick="saveCompanyName()">Enregistrer le nom de la société / navire</button></div></div><div class="panel"><h3>Sauvegarde et session</h3><div class="actions"><button class="secondary admin-only" onclick="exportData()">Exporter sauvegarde</button><button class="secondary admin-only" onclick="document.getElementById('importFile').click()">Restaurer</button><button class="danger" onclick="lockApp()">Déconnexion</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div><p class="small">Exporter télécharge une sauvegarde JSON. Restaurer recharge une sauvegarde. Déconnexion verrouille l’application.</p></div><div class="panel admin-only" style="margin:14px 0"><h3>Sauvegarde de l’historique</h3><h3>Gestion de l’historique (administrateur)</h3><p class="small">Avant chaque vidage, une sauvegarde JSON est téléchargée et les mouvements sont archivés dans l’application. Cette rubrique est réservée à l’administrateur et se trouve dans Paramètres. Les mouvements archivés restent comptabilisés dans les stocks, même s’ils ne figurent plus dans l’historique affiché.</p><div class="grid"><div><label>Type de mouvements à vider</label><select id="historyClearType"><option value="all">Tous les mouvements</option><option value="in">Entrées (hors transferts)</option><option value="out">Sorties (hors transferts)</option><option value="transfer_sent">Transferts envoyés</option><option value="transfer_received">Transferts réceptionnés</option><option value="opening">Stocks initiaux</option></select></div><div><label>Du (facultatif)</label><input id="historyClearFrom" type="date"></div><div><label>Au (facultatif)</label><input id="historyClearTo" type="date"></div></div><div class="actions"><button class="danger" onclick="archiveHistory()">Sauvegarder puis vider l’historique sélectionné</button></div><h4>Sauvegardes de l’historique</h4><div id="historyArchivesList" class="small">Aucune sauvegarde.</div></div><div class="panel admin-only"><h3>Personnel autorisé</h3><p class="small">Seul l’administrateur principal peut créer et gérer les comptes. Les comptes sont enregistrés dans Supabase et disponibles sur les autres appareils.</p><div class="grid"><div><label>Identifiant du personnel</label><input id="staffUsername" autocomplete="off" placeholder="Ex. JEAN"></div><div><label>Nom et prénom</label><input id="staffName" placeholder="Nom complet"></div><div><label>Mot de passe (6 caractères minimum)</label><input id="staffPassword" type="password" autocomplete="new-password"></div></div><label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="staffCanViewPrices" type="checkbox" style="width:auto"> Autoriser ce personnel à consulter les prix unitaires uniquement (sans les valeurs totales)</label><div class="actions"><button onclick="addStaffUser()">Autoriser ce personnel</button></div><div id="staffList"></div></div><div id="staffPasswordPanel" class="panel staff-only hidden"><h3>Changer mon mot de passe</h3><p class="small">Choisissez votre nouveau mot de passe (6 caractères minimum). Ce changement sera valable sur tous vos appareils.</p><div class="grid"><div><label>Mot de passe actuel</label><input id="staffOldPass" type="password" autocomplete="current-password"></div><div><label>Nouveau mot de passe</label><input id="staffNewPass" type="password" autocomplete="new-password" minlength="6"></div><div><label>Confirmer le nouveau mot de passe</label><input id="staffConfirmPass" type="password" autocomplete="new-password" minlength="6"></div></div><div class="actions"><button onclick="changeStaffPassword()">Modifier mon mot de passe</button></div></div><div class="panel admin-only"><h3>Devise d’affichage</h3><div class="grid"><div><label>Devise utilisée pour les prix et les valeurs du stock</label><select id="currencySelect" onchange="changeCurrency()"><option value="MGA">Ar — Ariary malgache</option></select></div><div><label>État du taux de change</label><div id="currencyStatus" class="small">Les taux seront actualisés avec Internet.</div></div></div><p class="small">Les prix sont conservés en MGA dans la base de données. La conversion concerne l’affichage et les nouveaux prix saisis. Taux indicatifs issus de ExchangeRate.fun, actualisés environ chaque heure, et pouvant différer du taux appliqué par une banque.</p><div class="actions"><button class="secondary" onclick="refreshExchangeRates(true)">Actualiser les taux</button></div></div><div class="panel admin-only"><h3>Changer le mot de passe administrateur</h3><div class="grid"><div><label>Mot de passe actuel</label><input id="oldPass" type="password"></div><div><label>Nouveau mot de passe</label><input id="newPass" type="password"></div><div><label>Confirmer le nouveau mot de passe</label><input id="confirmPass" type="password"></div></div><div class="actions"><button onclick="changePassword()">Modifier le mot de passe</button></div></div><div class="panel admin-only" style="margin-top:14px"><h3>Données et sauvegarde locale</h3><p class="muted">Une copie de travail reste conservée dans ce navigateur. Les comptes du personnel sont synchronisés avec Supabase. Les données de stock sont synchronisées automatiquement par les comptes actifs autorisés (administrateur et personnel). Exportez régulièrement une sauvegarde JSON.</p><button id="resetStockButton" type="button" class="danger" onclick="if(typeof window.resetAllStockData==='function'){window.resetAllStockData().catch(e=>{console.error(e);alert('Erreur pendant la réinitialisation : '+(e.message||e));});}else{alert('La fonction de réinitialisation n’est pas encore chargée. Actualisez la page puis réessayez.');}">Réinitialiser toutes les données</button></div><div id="cloudSyncStatus" class="notice">Synchronisation Supabase : en attente de connexion administrateur.</div><div class="actions admin-only"><button class="secondary" onclick="window.stockCloudSyncNow&&window.stockCloudSyncNow()">Synchroniser maintenant</button></div><p class="small">Les comptes du personnel sont synchronisés via Supabase et peuvent se connecter sur les appareils autorisés. Les données de stock continuent d’être synchronisées par le compte administrateur. Évitez que deux administrateurs modifient les stocks simultanément : la dernière sauvegarde peut remplacer la précédente.</p></section>
+<section id="settings" class="page"><h2>Paramètres et sécurité</h2><div class="panel admin-only"><h3>Nom de la société ou du navire</h3><p class="small">Ce nom s’affiche au milieu de l’en-tête, sur tous les appareils après synchronisation.</p><div class="grid"><div><label>Nom de la société ou du navire</label><input id="companyNameInput" placeholder="Ex. MV Example / Société Example"></div></div><div class="actions"><button onclick="saveCompanyName()">Enregistrer le nom de la société / navire</button></div></div><div class="panel"><h3>Sauvegarde et session</h3><div class="actions"><button class="secondary admin-only" onclick="exportData()">Exporter sauvegarde</button><button class="secondary admin-only" onclick="document.getElementById('importFile').click()">Restaurer</button><button class="danger" onclick="lockApp()">Déconnexion</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div><p class="small">Exporter télécharge une sauvegarde JSON. Restaurer recharge une sauvegarde. Déconnexion verrouille l’application.</p></div><div class="panel admin-only" style="margin:14px 0"><h3>Sauvegarde de l’historique</h3><h3>Gestion de l’historique (administrateur)</h3><p class="small">Avant chaque vidage, une sauvegarde JSON est téléchargée et les mouvements sont archivés dans l’application. Cette rubrique est réservée à l’administrateur et se trouve dans Paramètres. Les mouvements archivés restent comptabilisés dans les stocks, même s’ils ne figurent plus dans l’historique affiché.</p><div class="grid"><div><label>Type de mouvements à vider</label><select id="historyClearType"><option value="all">Tous les mouvements</option><option value="in">Entrées (hors transferts)</option><option value="out">Sorties (hors transferts)</option><option value="transfer_sent">Transferts envoyés</option><option value="transfer_received">Transferts réceptionnés</option><option value="opening">Stocks initiaux</option></select></div><div><label>Du (facultatif)</label><input id="historyClearFrom" type="date"></div><div><label>Au (facultatif)</label><input id="historyClearTo" type="date"></div></div><div class="actions"><button class="danger" onclick="archiveHistory()">Sauvegarder puis vider l’historique sélectionné</button></div><h4>Sauvegardes de l’historique</h4><div id="historyArchivesList" class="small">Aucune sauvegarde.</div></div><div class="panel admin-only"><h3>Personnel autorisé</h3><p class="small">Seul l’administrateur principal peut créer et gérer les comptes. Les comptes sont enregistrés dans Firebase et disponibles sur les autres appareils.</p><div class="grid"><div><label>Identifiant du personnel</label><input id="staffUsername" autocomplete="off" placeholder="Ex. JEAN"></div><div><label>Nom et prénom</label><input id="staffName" placeholder="Nom complet"></div><div><label>Mot de passe (6 caractères minimum)</label><input id="staffPassword" type="password" autocomplete="new-password"></div></div><label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="staffCanViewPrices" type="checkbox" style="width:auto"> Autoriser ce personnel à consulter les prix unitaires uniquement (sans les valeurs totales)</label><div class="actions"><button onclick="addStaffUser()">Autoriser ce personnel</button></div><div id="staffList"></div></div><div id="staffPasswordPanel" class="panel staff-only hidden"><h3>Changer mon mot de passe</h3><p class="small">Choisissez votre nouveau mot de passe (6 caractères minimum). Ce changement sera valable sur tous vos appareils.</p><div class="grid"><div><label>Mot de passe actuel</label><input id="staffOldPass" type="password" autocomplete="current-password"></div><div><label>Nouveau mot de passe</label><input id="staffNewPass" type="password" autocomplete="new-password" minlength="6"></div><div><label>Confirmer le nouveau mot de passe</label><input id="staffConfirmPass" type="password" autocomplete="new-password" minlength="6"></div></div><div class="actions"><button onclick="changeStaffPassword()">Modifier mon mot de passe</button></div></div><div class="panel admin-only"><h3>Devise d’affichage</h3><div class="grid"><div><label>Devise utilisée pour les prix et les valeurs du stock</label><select id="currencySelect" onchange="changeCurrency()"><option value="MGA">Ar — Ariary malgache</option></select></div><div><label>État du taux de change</label><div id="currencyStatus" class="small">Les taux seront actualisés avec Internet.</div></div></div><p class="small">Les prix sont conservés en MGA dans la base de données. La conversion concerne l’affichage et les nouveaux prix saisis. Taux indicatifs issus de ExchangeRate.fun, actualisés environ chaque heure, et pouvant différer du taux appliqué par une banque.</p><div class="actions"><button class="secondary" onclick="refreshExchangeRates(true)">Actualiser les taux</button></div></div><div class="panel admin-only"><h3>Changer le mot de passe administrateur</h3><div class="grid"><div><label>Mot de passe actuel</label><input id="oldPass" type="password"></div><div><label>Nouveau mot de passe</label><input id="newPass" type="password"></div><div><label>Confirmer le nouveau mot de passe</label><input id="confirmPass" type="password"></div></div><div class="actions"><button onclick="changePassword()">Modifier le mot de passe</button></div></div><div class="panel admin-only" style="margin-top:14px"><h3>Données et sauvegarde locale</h3><p class="muted">Une copie de travail reste conservée dans ce navigateur. Les comptes du personnel sont synchronisés avec Firebase. Les données de stock sont synchronisées automatiquement par les comptes actifs autorisés (administrateur et personnel). Exportez régulièrement une sauvegarde JSON.</p><button id="resetStockButton" type="button" class="danger" onclick="if(typeof window.resetAllStockData==='function'){window.resetAllStockData().catch(e=>{console.error(e);alert('Erreur pendant la réinitialisation : '+(e.message||e));});}else{alert('La fonction de réinitialisation n’est pas encore chargée. Actualisez la page puis réessayez.');}">Réinitialiser toutes les données</button></div><div id="cloudSyncStatus" class="notice">Synchronisation Firebase : en attente de connexion administrateur.</div><div class="actions admin-only"><button class="secondary" onclick="window.stockCloudSyncNow&&window.stockCloudSyncNow()">Synchroniser maintenant</button></div><p class="small">Les comptes du personnel sont synchronisés via Firebase et peuvent se connecter sur les appareils autorisés. Les données de stock continuent d’être synchronisées par le compte administrateur. Évitez que deux administrateurs modifient les stocks simultanément : la dernière sauvegarde peut remplacer la précédente.</p></section>
 </main><footer>Gestion de stock by Narivelo 2026</footer>
 <script>
 const DBKEY='stock_manager_v1';
@@ -157,7 +157,7 @@ function addAdminMovementNotification(kind, details){
  db.notifications.unshift({id:uid(),kind,staff:currentUserName(),article:details.article||'',qty:Number(details.qty)||0,unit:details.unit||'',store:details.store||'',destination:details.destination||'',note:details.note||'',createdAt:new Date().toISOString(),readAt:null});
  db.notifications=db.notifications.slice(0,100);
 }
-// Envoie immédiatement les notifications du personnel vers Supabase, sans attendre le délai de sauvegarde différée.
+// Envoie immédiatement les notifications du personnel vers Firebase, sans attendre le délai de sauvegarde différée.
 async function syncStaffMovementNotificationNow(){
  if(!currentUser || currentUser.role!=='staff') return false;
  if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
@@ -167,7 +167,7 @@ async function syncStaffMovementNotificationNow(){
   return true;
  }catch(e){
   cloudPending=true;
-  cloudStatus('ÉCHEC : notification conservée sur cet appareil, mais non envoyée à Supabase : '+(e.message||'connexion indisponible'));
+  cloudStatus('ÉCHEC : notification conservée sur cet appareil, mais non envoyée à Firebase : '+(e.message||'connexion indisponible'));
   if(window.stockCloudQueue) window.stockCloudQueue();
   return false;
  }
@@ -231,7 +231,7 @@ async function saveMovement(){
  $('mNote').value='';
  $('mPrice').value='';
  renderAll();
- if(currentUser?.role==='staff'&&!notificationSynced){alert('Mouvement enregistré sur cet appareil, mais la notification n’a pas pu être envoyée à Supabase. Vérifiez la connexion et le message de synchronisation.');return}
+ if(currentUser?.role==='staff'&&!notificationSynced){alert('Mouvement enregistré sur cet appareil, mais la notification n’a pas pu être envoyée à Firebase. Vérifiez la connexion et le message de synchronisation.');return}
  alert('Mouvement enregistré'+(hasEnteredPrice?' ; prix unitaire de l’article mis à jour et synchronisé.':'')+(currentUser?.role==='staff'?' et notification envoyée à l’administrateur.':'.'))
 }
 function saveTransfer(){const articleId=$('tArticle').value,from=$('tFrom').value,to=$('tTo').value,qty=Number($('tQty').value),executor=currentUserName();if(!executor){alert('Reconnectez-vous pour enregistrer un transfert avec un exécutant identifié.');return}if(!articleId||!from||!to||from===to||!qty||qty<=0){alert('Vérifiez article, magasins et quantité.');return}if(stock(articleId,from)<qty){alert('Stock insuffisant dans le magasin de départ.');return}if(!confirm('Confirmer le transfert immédiat de '+num(qty)+' unité(s) de '+articleName(articleId)+' de '+storeName(from)+' vers '+storeName(to)+' ?'))return;const date=currentDateTimeLocal(),ref=$('tNote').value.trim(),transferId=uid(),now=new Date().toISOString();$('tDate').value=date;db.transfers.unshift({id:transferId,articleId,fromStoreId:from,toStoreId:to,qty,date,ref,status:'received',createdAt:now,createdBy:executor,person:executor,receivedAt:now,receivedBy:executor});db.moves.unshift({id:uid(),type:'in',articleId,storeId:to,qty,date,person:executor,note:'Réception automatique du transfert depuis '+storeName(from)+(ref?' — '+ref:''),transferId});db.moves.unshift({id:uid(),type:'out',articleId,storeId:from,qty,date,person:executor,note:'Transfert immédiat vers '+storeName(to)+(ref?' — '+ref:''),transferId});addAdminMovementNotification('transfer',{article:articleName(articleId),qty,unit:db.articles.find(a=>a.id===articleId)?.unit||'',store:storeName(from),destination:storeName(to),note:ref});persist();if(currentUser?.role==='staff')syncStaffMovementNotificationNow();$('tQty').value='';$('tNote').value='';renderAll();alert('Transfert validé ! Le stock a été mis à jour immédiatement dans les deux magasins. La synchronisation vers les autres appareils est lancée automatiquement.')}
@@ -365,8 +365,8 @@ if(window.ResizeObserver){new ResizeObserver(updateStickyOffset).observe(documen
 updateStickyOffset();
 setInterval(updateHeaderDateTime,1000);updateHeaderDateTime();
 function renderAll(){renderCompanyName();updateHeaderDateTime();applyPermissions();if(isAdmin())renderStaffList();refreshSelects();renderDashboard();renderArticles();renderStores();renderHistory();renderHistoryArchives();renderLabel();renderTransfers();if(!$('mDate').value)$('mDate').value=currentDateTimeLocal();if(!$('tDate').value)$('tDate').value=currentDateTimeLocal();updateCurrencyLabels()}
-function addStaffUser(){if(!requireAdmin())return;if(window.createCloudStaffUser)window.createCloudStaffUser();else alert('La connexion Supabase du personnel n’est pas prête.');}
-function renderStaffList(){const box=$('staffList');if(!box||!isAdmin())return;const cloud=Array.isArray(window.cloudStaffUsers)?window.cloudStaffUsers:[];const local=db.users.filter(u=>u.role==='staff'&&!cloud.some(c=>String(c.username).toUpperCase()===String(u.username).toUpperCase()));let html='<h4>Comptes du personnel synchronisés</h4>';if(cloud.length){html+='<div class="tablewrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Autorisation prix</th><th>État</th><th>Action</th></tr></thead><tbody>'+cloud.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td><label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" style="width:auto" ${u.can_view_prices===true?'checked':''} onchange="setCloudStaffPricePermission('${u.id}',this.checked)"> Voir les prix</label></td><td>${u.active===false?'Désactivé':'Autorisé'}</td><td><button class="secondary" onclick="toggleCloudStaffUser('${u.id}')">${u.active===false?'Réactiver':'Désactiver'}</button> <button class="danger" onclick="deleteCloudStaffUser('${u.id}')">Supprimer</button></td></tr>`).join('')+'</tbody></table></div>';}else html+='<p class="muted">Aucun compte synchronisé.</p>';if(local.length){html+='<h4>Comptes locaux à migrer</h4><p class="small">Ces anciens comptes restent conservés sur cet appareil. Cliquez sur « Migrer » et saisissez leur mot de passe actuel pour les rendre disponibles sur les autres appareils.</p><div class="tablewrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Action</th></tr></thead><tbody>'+local.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td><button class="secondary" onclick="migrateLocalStaffUser('${u.id}')">Migrer vers Supabase</button></td></tr>`).join('')+'</tbody></table></div>';}box.innerHTML=html;}
+function addStaffUser(){if(!requireAdmin())return;if(window.createCloudStaffUser)window.createCloudStaffUser();else alert('La connexion Firebase du personnel n’est pas prête.');}
+function renderStaffList(){const box=$('staffList');if(!box||!isAdmin())return;const cloud=Array.isArray(window.cloudStaffUsers)?window.cloudStaffUsers:[];const local=db.users.filter(u=>u.role==='staff'&&!cloud.some(c=>String(c.username).toUpperCase()===String(u.username).toUpperCase()));let html='<h4>Comptes du personnel synchronisés</h4>';if(cloud.length){html+='<div class="tablewrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Autorisation prix</th><th>État</th><th>Action</th></tr></thead><tbody>'+cloud.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td><label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" style="width:auto" ${u.can_view_prices===true?'checked':''} onchange="setCloudStaffPricePermission('${u.id}',this.checked)"> Voir les prix</label></td><td>${u.active===false?'Désactivé':'Autorisé'}</td><td><button class="secondary" onclick="toggleCloudStaffUser('${u.id}')">${u.active===false?'Réactiver':'Désactiver'}</button> <button class="danger" onclick="deleteCloudStaffUser('${u.id}')">Supprimer</button></td></tr>`).join('')+'</tbody></table></div>';}else html+='<p class="muted">Aucun compte synchronisé.</p>';if(local.length){html+='<h4>Comptes locaux à migrer</h4><p class="small">Ces anciens comptes restent conservés sur cet appareil. Cliquez sur « Migrer » et saisissez leur mot de passe actuel pour les rendre disponibles sur les autres appareils.</p><div class="tablewrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Action</th></tr></thead><tbody>'+local.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td><button class="secondary" onclick="migrateLocalStaffUser('${u.id}')">Migrer vers Firebase</button></td></tr>`).join('')+'</tbody></table></div>';}box.innerHTML=html;}
 function setStaffPricePermission(id,allowed){if(!requireAdmin())return;const u=db.users.find(x=>x.id===id&&x.role==='staff');if(!u)return;u.canViewPrices=!!allowed;persist();if(currentUser?.id===id)applyPermissions();renderStaffList();}
 function toggleStaffUser(id){if(!requireAdmin())return;const u=db.users.find(x=>x.id===id&&x.role==='staff');if(!u)return;u.active=u.active===false;persist();renderStaffList();}
 function deleteStaffUser(id){if(!requireAdmin())return;const u=db.users.find(x=>x.id===id&&x.role==='staff');if(!u)return;if(confirm('Supprimer le compte de '+u.name+' ?')){db.users=db.users.filter(x=>x.id!==id);persist();renderStaffList();}}
@@ -375,480 +375,163 @@ function importData(e){if(!requireAdmin())return;const f=e.target.files[0];if(!f
 async function changePassword(){if(!requireAdmin())return;if(await hash($('oldPass').value)!==db.passwordHash){alert('Mot de passe actuel incorrect.');return}if($('newPass').value.length<4||$('newPass').value!==$('confirmPass').value){alert('Le nouveau mot de passe doit contenir au moins 4 caractères et les deux saisies doivent correspondre.');return}db.passwordHash=await hash($('newPass').value);const admin=db.users.find(u=>u.role==='admin');if(admin)admin.passwordHash=db.passwordHash;persist();['oldPass','newPass','confirmPass'].forEach(x=>$(x).value='');alert('Mot de passe modifié.')}
 load();applyTheme();nav();$('mArticle').addEventListener('change',syncMovementPriceFromArticle);$('loginInfo').textContent=db.passwordHash?'Identifiant et mot de passe requis.':'Première utilisation : utilisez ADMIN pour créer le mot de passe administrateur.';$('loginTitle').textContent='Connexion à Gestion de stock';$('usernameInput').focus();
 </script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+<script>var cloudTimer=null;var cloudPending=false;var cloudReady=false;var cloudLastUpdated=null;var cloudApplying=false;var cloudChannel=null;</script>
 <script type="module">
-// Chargement robuste de Supabase : si le CDN principal est indisponible,
-// essayer un second CDN au lieu de laisser l'application en mode local silencieux.
-let createClient;
-try {
-  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
-} catch (primaryImportError) {
-  try {
-    ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-  } catch (fallbackImportError) {
-    const status = document.getElementById('cloudSyncStatus');
-    if (status) status.textContent = 'ERREUR : impossible de charger Supabase depuis les deux serveurs. Vérifiez Internet ou le blocage des scripts.';
-    const loginError = document.getElementById('loginError');
-    if (loginError) loginError.textContent = 'Connexion cloud indisponible : la bibliothèque Supabase ne se charge pas. Vérifiez Internet et réessayez.';
-    throw fallbackImportError;
-  }
-}
-const SUPABASE_URL = 'https://zcfxhtyruskekhpwjbzy.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7gJDivkzSsQMmdbz00ZIHg_HpfP8-Fv';
-const ADMIN_EMAIL = 'narivelojb@proton.me';
-const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-window.supabaseAuth = supabaseAuth;
-const initialCloudStatus = document.getElementById('cloudSyncStatus');
-if (initialCloudStatus) initialCloudStatus.textContent = 'Supabase chargé : en attente de connexion…';
-const legacyEnterApp = window.enterApp;
-const legacyLockApp = window.lockApp;
-
-function showAdminRecovery() {
-  document.getElementById('recoveryOverlay').classList.remove('hidden');
-  document.getElementById('recoveryMessage').textContent = 'Lien vérifié. Vous pouvez définir un nouveau mot de passe.';
-}
-
-supabaseAuth.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY' && session) showAdminRecovery();
-});
-
-window.requestAdminPasswordReset = async function () {
-  const errorBox = document.getElementById('loginError');
-  errorBox.textContent = 'Envoi du lien de récupération…';
-  const redirectTo = window.location.origin + window.location.pathname;
-  const { error } = await supabaseAuth.auth.resetPasswordForEmail(ADMIN_EMAIL, { redirectTo });
-  if (error) {
-    errorBox.textContent = 'Impossible d’envoyer le lien : ' + error.message;
-    return;
-  }
-  errorBox.textContent = 'Si le compte administrateur existe, un e-mail de récupération vient d’être envoyé à ' + ADMIN_EMAIL + '. Vérifiez aussi les courriers indésirables.';
-};
-
-window.saveRecoveredAdminPassword = async function () {
-  const password = document.getElementById('recoveryNewPassword').value;
-  const confirmation = document.getElementById('recoveryConfirmPassword').value;
-  const message = document.getElementById('recoveryMessage');
-  if (password.length < 8) { message.textContent = 'Le mot de passe doit contenir au moins 8 caractères.'; return; }
-  if (password !== confirmation) { message.textContent = 'Les deux mots de passe ne correspondent pas.'; return; }
-  message.textContent = 'Enregistrement du nouveau mot de passe…';
-  const { error } = await supabaseAuth.auth.updateUser({ password });
-  if (error) { message.textContent = 'Erreur : ' + error.message; return; }
-  await supabaseAuth.auth.signOut();
-  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-  document.getElementById('recoveryOverlay').classList.add('hidden');
-  document.getElementById('passwordInput').value = '';
-  document.getElementById('usernameInput').value = 'ADMIN';
-  document.getElementById('loginError').textContent = 'Mot de passe modifié avec succès. Connectez-vous avec ADMIN et votre nouveau mot de passe.';
-  document.getElementById('login').classList.remove('hidden');
-  document.getElementById('recoveryNewPassword').value = '';
-  document.getElementById('recoveryConfirmPassword').value = '';
-};
-
-window.cloudStaffUsers = null;
-async function staffCloudRequest(body) {
-  const { data, error } = await supabaseAuth.functions.invoke('gestion-personnel', { body });
-  if (error) throw new Error(data?.error || error.message || 'Erreur de synchronisation du personnel.');
-  if (data?.error) throw new Error(data.error);
-  return data;
-}
-window.refreshCloudStaffList = async function () {
-  const result = await staffCloudRequest({ action: 'list' });
-  window.cloudStaffUsers = Array.isArray(result.employees) ? result.employees : [];
-  if (typeof window.renderStaffList === 'function') window.renderStaffList();
-  return window.cloudStaffUsers;
-};
-
-// Actualisation automatique des comptes du personnel sur tous les appareils.
-// Le polling évite de dépendre de l'activation de Realtime sur la table profiles.
-let staffRefreshInFlight = false;
-setInterval(async () => {
-  if (!currentUser || currentUser.role !== 'admin' || document.hidden || staffRefreshInFlight) return;
-  staffRefreshInFlight = true;
-  try {
-    await window.refreshCloudStaffList();
-  } catch (e) {
-    console.warn('Actualisation automatique du personnel indisponible :', e.message || e);
-  } finally {
-    staffRefreshInFlight = false;
-  }
-}, 8000);
-window.createCloudStaffUser = async function () {
-  const username = document.getElementById('staffUsername').value.trim().toUpperCase().replace(/\s+/g, '');
-  const fullName = document.getElementById('staffName').value.trim();
-  const password = document.getElementById('staffPassword').value;
-  const canViewPrices = document.getElementById('staffCanViewPrices').checked;
-  if (!/^[A-Z0-9._-]{3,24}$/.test(username)) { alert('Identifiant : 3 à 24 caractères (lettres, chiffres, point, tiret ou souligné).'); return; }
-  if (fullName.length < 2) { alert('Saisissez le nom et prénom du personnel.'); return; }
-  if (password.length < 6) { alert('Le mot de passe doit contenir au moins 6 caractères.'); return; }
-  try {
-    await staffCloudRequest({ action: 'create', username, full_name: fullName, password, can_view_prices: canViewPrices });
-    ['staffUsername','staffName','staffPassword'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('staffCanViewPrices').checked = false;
-    await window.refreshCloudStaffList();
-    alert('Personnel créé et synchronisé. Il peut se connecter sur les autres appareils avec le même identifiant et le même mot de passe.');
-  } catch (e) { alert('Création impossible : ' + e.message); }
-};
-window.setCloudStaffPricePermission = async function (id, allowed) {
-  try { await staffCloudRequest({ action: 'update', id, can_view_prices: !!allowed }); await window.refreshCloudStaffList(); }
-  catch (e) { alert('Modification impossible : ' + e.message); await window.refreshCloudStaffList().catch(()=>{}); }
-};
-window.toggleCloudStaffUser = async function (id) {
-  const u = (window.cloudStaffUsers || []).find(x => x.id === id); if (!u) return;
-  try { await staffCloudRequest({ action: 'update', id, active: u.active === false }); await window.refreshCloudStaffList(); }
-  catch (e) { alert('Modification impossible : ' + e.message); }
-};
-window.deleteCloudStaffUser = async function (id) {
-  const u = (window.cloudStaffUsers || []).find(x => x.id === id); if (!u) return;
-  if (!confirm('Supprimer définitivement le compte de ' + u.full_name + ' (' + u.username + ') ?\n\nCette action est irréversible. Le personnel ne pourra plus se connecter. Les données de stock ne sont pas supprimées.')) return;
-  try {
-    await staffCloudRequest({ action: 'delete', id });
-    await window.refreshCloudStaffList();
-    alert('Le compte de ' + u.full_name + ' a été supprimé définitivement et la liste a été synchronisée.');
-  } catch (e) { alert('Suppression impossible : ' + e.message); await window.refreshCloudStaffList().catch(()=>{}); }
-};
-window.migrateLocalStaffUser = async function (id) {
-  const u = db.users.find(x => x.id === id && x.role === 'staff'); if (!u) return;
-  const password = prompt('Saisissez le mot de passe actuel de ' + u.name + ' pour transférer son compte vers Supabase :');
-  if (password === null) return;
-  if (await hash(password) !== u.passwordHash) { alert('Mot de passe incorrect. Le compte local est conservé.'); return; }
-  try {
-    await staffCloudRequest({ action: 'create', username: u.username, full_name: u.name, password, can_view_prices: u.canViewPrices === true });
-    db.users = db.users.filter(x => x.id !== id); persist();
-    await window.refreshCloudStaffList();
-    alert('Compte migré vers Supabase. Le personnel pourra utiliser le même identifiant et le même mot de passe sur les autres appareils.');
-  } catch (e) { alert('Migration impossible : ' + e.message + '. Le compte local a été conservé.'); }
-};
-
-window.enterApp = async function () {
-  const username = document.getElementById('usernameInput').value.trim().toUpperCase();
-  const password = document.getElementById('passwordInput').value;
-  const errorBox = document.getElementById('loginError');
-  if (username !== 'ADMIN' && username !== ADMIN_EMAIL.toUpperCase()) {
-    if (!username || !password) { errorBox.textContent = 'Saisissez votre identifiant et votre mot de passe.'; return; }
-    errorBox.textContent = 'Vérification du compte personnel…';
-    const internalEmail = username.toLowerCase() + '@users.gestiondestock.invalid';
-    const { data: loginData, error: loginError } = await supabaseAuth.auth.signInWithPassword({ email: internalEmail, password });
-    if (loginError || !loginData?.user) {
-      errorBox.textContent = 'Identifiant ou mot de passe personnel incorrect. Si ce compte est encore local, l’administrateur doit d’abord le migrer vers Supabase.';
-      return;
-    }
-    const { data: profile, error: profileError } = await supabaseAuth.from('profiles')
-      .select('id, username, full_name, role, active, can_view_prices')
-      .eq('id', loginData.user.id).single();
-    if (profileError || !profile || profile.role !== 'staff' || profile.active === false) {
-      await supabaseAuth.auth.signOut();
-      errorBox.textContent = profileError ? 'Impossible de vérifier les droits du personnel.' : 'Ce compte personnel est désactivé.';
-      return;
-    }
-    currentUser = { id: profile.id, username: profile.username, name: profile.full_name, role: 'staff', active: true, canViewPrices: profile.can_view_prices === true };
-    try { await cloudBootstrap(); }
-    catch (syncError) { cloudStatus('Connexion du personnel réussie, mais chargement du stock impossible : ' + (syncError.message || 'erreur inconnue') + '.'); }
-    document.getElementById('mPerson').value = currentUserName();
-    document.getElementById('headerUserName').textContent = '— ' + currentUserName();
-    document.getElementById('login').classList.add('hidden');
-    renderCurrencyOptions(); updateCurrencyLabels(); applyPermissions(); renderAll();
-    errorBox.textContent = '';
-    return;
-  }
-    if (!password) { errorBox.textContent = 'Saisissez le mot de passe administrateur.'; return; }
-    errorBox.textContent = 'Vérification du compte administrateur…';
-    const { error } = await supabaseAuth.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
-    if (error) { errorBox.textContent = 'Connexion administrateur impossible. Vérifiez le mot de passe ou utilisez « Mot de passe oublié ? ». (' + error.message + ')'; return; }
-    let admin = db.users.find(u => u.role === 'admin' && u.active !== false);
-    if (!admin) admin = { id: 'admin-main', username: 'ADMIN', name: 'Administrateur', role: 'admin', active: true };
-    currentUser = admin;
-    try { await cloudBootstrap(); }
-    catch (syncError) { cloudStatus('Connexion administrateur réussie, mais synchronisation impossible : ' + (syncError.message || 'erreur inconnue') + '.'); }
-    try { await window.refreshCloudStaffList(); }
-    catch (staffError) { window.cloudStaffUsers = []; const staffBox = document.getElementById('staffList'); if (staffBox) staffBox.innerHTML = '<p class="small">Synchronisation du personnel indisponible : ' + String(staffError.message || 'erreur') + '</p>'; }
-    document.getElementById('mPerson').value = currentUserName();
-    document.getElementById('headerUserName').textContent = '— ' + currentUserName();
-    document.getElementById('login').classList.add('hidden');
-    renderCurrencyOptions(); updateCurrencyLabels(); applyPermissions(); renderAll();
-    if (isAdmin()) refreshExchangeRates();
-    errorBox.textContent = '';
-    return;
-};
-
-window.lockApp = async function () {
-  const wasAdmin = currentUser && currentUser.role === 'admin';
-  const wasCloudStaff = currentUser && currentUser.role === 'staff';
-  if (wasAdmin) {
-    cloudReady = false;
-    if (cloudChannel) { await supabaseAuth.removeChannel(cloudChannel); cloudChannel = null; }
-  }
-  if (wasAdmin || wasCloudStaff) await supabaseAuth.auth.signOut();
-  return legacyLockApp();
-};
-
-window.changeStaffPassword = async function () {
-  if (!currentUser || currentUser.role !== 'staff') { alert('Cette fonction est réservée au personnel connecté.'); return; }
-  const oldPassword = document.getElementById('staffOldPass').value;
-  const newPassword = document.getElementById('staffNewPass').value;
-  const confirmation = document.getElementById('staffConfirmPass').value;
-  if (!oldPassword) { alert('Saisissez votre mot de passe actuel.'); return; }
-  if (newPassword.length < 6) { alert('Le nouveau mot de passe doit contenir au moins 6 caractères.'); return; }
-  if (newPassword !== confirmation) { alert('Les deux nouveaux mots de passe ne correspondent pas.'); return; }
-  const internalEmail = String(currentUser.username).toLowerCase() + '@users.gestiondestock.invalid';
-  const check = await supabaseAuth.auth.signInWithPassword({ email: internalEmail, password: oldPassword });
-  if (check.error) { alert('Mot de passe actuel incorrect.'); return; }
-  const { error } = await supabaseAuth.auth.updateUser({ password: newPassword });
-  if (error) { alert('Impossible de modifier le mot de passe : ' + error.message); return; }
-  ['staffOldPass','staffNewPass','staffConfirmPass'].forEach(id => document.getElementById(id).value = '');
-  alert('Votre mot de passe a été modifié. Utilisez-le désormais sur tous vos appareils.');
-};
-
-window.changePassword = async function () {
-  if (!requireAdmin()) return;
-  const oldPassword = document.getElementById('oldPass').value;
-  const newPassword = document.getElementById('newPass').value;
-  const confirmation = document.getElementById('confirmPass').value;
-  if (!oldPassword) { alert('Saisissez votre mot de passe actuel.'); return; }
-  if (newPassword.length < 8 || newPassword !== confirmation) { alert('Le nouveau mot de passe doit contenir au moins 8 caractères et les deux saisies doivent correspondre.'); return; }
-  const check = await supabaseAuth.auth.signInWithPassword({ email: ADMIN_EMAIL, password: oldPassword });
-  if (check.error) { alert('Mot de passe actuel incorrect.'); return; }
-  const { error } = await supabaseAuth.auth.updateUser({ password: newPassword });
-  if (error) { alert('Impossible de modifier le mot de passe : ' + error.message); return; }
-  ['oldPass','newPass','confirmPass'].forEach(id => document.getElementById(id).value = '');
-  alert('Mot de passe administrateur modifié avec succès.');
-};
-
-// Synchronisation cloud de l'état de stock. Les secrets et hashes de comptes locaux ne sont jamais envoyés.
-let cloudReady = false;
-let cloudTimer = null;
-let cloudChannel = null;
-let cloudPending = false;
-let cloudLastUpdated = null;
-let cloudApplying = false;
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA", authDomain: "stock-8e896.firebaseapp.com", projectId: "stock-8e896", storageBucket: "stock-8e896.firebasestorage.app", messagingSenderId: "564178126888", appId: "1:564178126888:web:da11aae770b83095074d1d" };
+const app = initializeApp(firebaseConfig);
+const dbFs = getFirestore(app);
+try { await enableIndexedDbPersistence(dbFs); } catch(e) {}
+const fbRef = doc(dbFs, "stock", "main");
 const CLOUD_LOCAL_BACKUP_KEY = 'stock_manager_precloud_backup_v1';
-function cloudStatus(message, good=false) {
-  const el = document.getElementById('cloudSyncStatus');
-  if (el) { el.textContent = message; el.style.background = good ? '#e8f5ed' : ''; el.style.color = good ? '#17663a' : ''; }
+function cloudStatus(message, good=false){ const el=document.getElementById('cloudSyncStatus'); if(el){ el.textContent=message; el.style.background=good?'#e8f5ed':''; el.style.color=good?'#17663a':''; } }
+window.cloudStatus = cloudStatus;
+function cloudSafeData(source){ return JSON.parse(JSON.stringify(source||{})); }
+function cloudApplyData(remoteData){
+  try { localStorage.setItem(CLOUD_LOCAL_BACKUP_KEY, JSON.stringify(db)); } catch(e) {}
+  db = { ...db, ...cloudSafeData(remoteData) };
+  if(!Array.isArray(db.transfers)) db.transfers=[];
+  if(!Array.isArray(db.historyArchives)) db.historyArchives=[];
+  if(!Array.isArray(db.notifications)) db.notifications=[];
+  if(!Array.isArray(db.users)) db.users=[];
+  try { localStorage.setItem(DBKEY, JSON.stringify(db)); } catch(e) {}
+  syncCloudStaffList(); renderAll();
 }
-function cloudSafeData(source) {
-  const copy = JSON.parse(JSON.stringify(source || {}));
-  delete copy.users;
-  delete copy.passwordHash;
-  delete copy.exportedAt;
-  return copy;
+async function cloudWrite(force=false){
+  if((!window.cloudReady && !force) || !currentUser || !['admin','staff'].includes(currentUser.role)) return;
+  const payload = { data: cloudSafeData(db), updatedAt: new Date().toISOString() };
+  await setDoc(fbRef, payload);
+  window.cloudLastUpdated = payload.updatedAt; window.cloudPending = false;
+  cloudStatus('Synchronisation Firebase : données enregistrées à ' + new Date(payload.updatedAt).toLocaleTimeString('fr-FR') + '.', true);
 }
-function cloudApplyData(remoteData) {
-  const localUsers = Array.isArray(db.users) ? db.users : [];
-  const localPasswordHash = db.passwordHash || null;
-  db = { ...remoteData, users: localUsers, passwordHash: localPasswordHash };
-  if (!Array.isArray(db.stores)) db.stores = [];
-  if (!Array.isArray(db.articles)) db.articles = [];
-  if (!Array.isArray(db.moves)) db.moves = [];
-  if (!Array.isArray(db.transfers)) db.transfers = [];
-  if (!Array.isArray(db.historyArchives)) db.historyArchives = [];
-  if (!Array.isArray(db.notifications)) db.notifications = [];
-  localStorage.setItem(DBKEY, JSON.stringify(db));
-  renderAll();
-}
-async function cloudWrite(force=false) {
-  if ((!cloudReady && !force) || !currentUser || !['admin','staff'].includes(currentUser.role)) return;
-  const { data: userData, error: userError } = await supabaseAuth.auth.getUser();
-  if (userError || !userData?.user) throw new Error('Session utilisateur absente.');
-  const row = { id: 'main', data: cloudSafeData(db), updated_by: userData.user.id, updated_at: new Date().toISOString() };
-  const { error } = await supabaseAuth.from('app_state').upsert(row, { onConflict: 'id' });
-  if (error) throw error;
-  cloudLastUpdated = row.updated_at;
-  cloudPending = false;
-  cloudStatus('Synchronisation Supabase : données enregistrées à ' + new Date(row.updated_at).toLocaleTimeString('fr-FR') + '.', true);
-}
-window.resetAllStockData = async function resetAllStockData(){
- if(!requireAdmin())return;
- if(!cloudReady){cloudStatus('Réinitialisation bloquée : connexion Supabase non prête. Reconnectez-vous comme administrateur, puis réessayez.');alert('Réinitialisation impossible : la connexion Supabase n’est pas prête. Vérifiez le message de synchronisation sous le bouton, reconnectez-vous comme ADMIN et réessayez.');return}
- const ok=confirm('ATTENTION : cette action va supprimer définitivement les magasins, articles, mouvements, transferts, archives et notifications sur TOUS les appareils. Les comptes utilisateurs et le mot de passe administrateur seront conservés. Aucune sauvegarde ne sera créée. Continuer ?');
- if(!ok)return;
- const previous=JSON.stringify(db);
- if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null}
- if(typeof cloudPollTimer!=='undefined'&&cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null}
- const keptUsers=Array.isArray(db.users)?db.users:[];
- const keptPasswordHash=db.passwordHash||null;
- const keptCurrency=db.currency||'MGA';
- db={stores:[{id:'s1',name:'Magasin principal',desc:'Magasin général'}],articles:[],moves:[],transfers:[],historyArchives:[],notifications:[],passwordHash:keptPasswordHash,users:keptUsers,currency:keptCurrency};
- localStorage.setItem(DBKEY,JSON.stringify(db));
- cloudPending=false;
- renderAll();
- cloudStatus('Réinitialisation en cours : envoi de la remise à zéro vers Supabase…');
- try{
-  await cloudWrite(true);
-  cloudStatus('Réinitialisation terminée et synchronisée sur tous les appareils.',true);
-  alert('Réinitialisation terminée. Les données de stock et les notifications ont été supprimées sur tous les appareils. Les comptes et le mot de passe administrateur sont conservés.');
- }catch(e){
-  db=JSON.parse(previous);
-  localStorage.setItem(DBKEY,previous);
-  renderAll();
-  cloudPending=false;
-  cloudStatus('Échec de la réinitialisation Supabase : '+(e.message||'connexion indisponible')+'. Les données précédentes ont été restaurées sur cet appareil.');
-  alert('La réinitialisation n’a pas été effectuée sur Supabase. Les données précédentes ont été restaurées. Vérifiez la connexion puis réessayez.');
- }
-};
-
-async function cloudBootstrap() {
-  cloudReady = false;
-  cloudStatus('Connexion à la base de données…');
-  const { data: userData, error: userError } = await supabaseAuth.auth.getUser();
-  if (userError || !userData?.user) throw new Error('Session utilisateur non valide.');
-  const { data: row, error } = await supabaseAuth.from('app_state').select('data,updated_at').eq('id','main').maybeSingle();
-  if (error) throw error;
-  if (row && row.data) {
-    // Préserve une copie locale avant de prendre la version cloud comme référence.
-    localStorage.setItem(CLOUD_LOCAL_BACKUP_KEY, JSON.stringify(db));
-    cloudApplyData(row.data);
-    cloudLastUpdated = row.updated_at;
-    cloudStatus('Synchronisation Supabase : données cloud chargées. Une copie locale de sécurité a été conservée.', true);
+window.cloudWrite = cloudWrite;
+async function cloudBootstrap(){
+  window.cloudReady = false; cloudStatus('Connexion à Firebase…');
+  const snap = await getDoc(fbRef);
+  if (snap.exists() && snap.data()?.data) {
+    cloudApplyData(snap.data().data);
+    window.cloudLastUpdated = snap.data().updatedAt || null;
+    cloudStatus('Synchronisation Firebase : données cloud chargées.', true);
   } else {
     if (currentUser.role !== 'admin') throw new Error('Aucune sauvegarde de stock trouvée. Connectez-vous avec ADMIN pour initialiser les données.');
     await cloudWrite(true);
-    cloudStatus('Première synchronisation : données de cet ordinateur envoyées vers Supabase.', true);
+    cloudStatus('Première synchronisation : données de cet appareil envoyées vers Firebase.', true);
   }
-  cloudReady = true;
-  if (cloudChannel) await supabaseAuth.removeChannel(cloudChannel);
-  cloudChannel = supabaseAuth.channel('gestion-stock-app-state')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state', filter: 'id=eq.main' }, payload => {
-      const next = payload.new;
-      if (!next || !next.data || cloudPending || next.updated_at === cloudLastUpdated) return;
-      cloudLastUpdated = next.updated_at;
-      cloudApplying = true;
-      try { cloudApplyData(next.data); }
-      finally { cloudApplying = false; }
-      cloudStatus('Mise à jour reçue depuis un autre appareil (' + new Date(next.updated_at).toLocaleTimeString('fr-FR') + ').', true);
-    })
-    .subscribe(status => {
-      if (status === 'SUBSCRIBED') cloudStatus('Synchronisation Supabase : connexion active. Vérification automatique des autres appareils activée.', true);
-      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') cloudStatus('Temps réel indisponible : vérification automatique de secours activée.');
-    });
+  window.cloudReady = true;
+  onSnapshot(fbRef, (s) => {
+    if (!s.exists() || !s.data()?.data) return;
+    const upd = s.data().updatedAt;
+    if (window.cloudPending || upd === window.cloudLastUpdated) return;
+    window.cloudLastUpdated = upd; window.cloudApplying = true;
+    try { cloudApplyData(s.data().data); } finally { window.cloudApplying = false; }
+    cloudStatus('Mise à jour reçue depuis un autre appareil (' + new Date(upd).toLocaleTimeString('fr-FR') + ').', true);
+  }, () => { window.cloudReady = true; });
 }
-
-// Secours automatique : même si Realtime est interrompu, l'application vérifie
-// périodiquement si un autre appareil a enregistré une version plus récente.
-let cloudReadInFlight = false;
-async function cloudCheckForRemoteChanges() {
-  if (!cloudReady || cloudPending || cloudApplying || !currentUser || !['admin','staff'].includes(currentUser.role) || cloudReadInFlight || !navigator.onLine) return;
-  cloudReadInFlight = true;
-  try {
-    const { data: row, error } = await supabaseAuth.from('app_state')
-      .select('data,updated_at').eq('id', 'main').maybeSingle();
-    if (error) throw error;
-    if (row && row.data && row.updated_at && row.updated_at !== cloudLastUpdated) {
-      cloudLastUpdated = row.updated_at;
-      cloudApplying = true;
-      try { cloudApplyData(row.data); }
-      finally { cloudApplying = false; }
-      cloudStatus('Mise à jour reçue depuis un autre appareil (' + new Date(row.updated_at).toLocaleTimeString('fr-FR') + ').', true);
-    }
-  } catch (e) {
-    cloudStatus('Connexion Supabase momentanément indisponible. Nouvelle vérification automatique en cours…');
-  } finally {
-    cloudReadInFlight = false;
-  }
-}
-setInterval(cloudCheckForRemoteChanges, 5000);
-window.addEventListener('online', () => {
-  if (currentUser && ['admin','staff'].includes(currentUser.role)) {
-    cloudStatus('Internet rétabli : reprise de la synchronisation…');
-    cloudCheckForRemoteChanges();
-    if (cloudPending) window.stockCloudSyncNow();
-  }
-});
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && currentUser && ['admin','staff'].includes(currentUser.role)) cloudCheckForRemoteChanges();
-});
-
-window.stockCloudQueue = function () {
-  if (!cloudReady || cloudApplying || !currentUser || !['admin','staff'].includes(currentUser.role)) return;
-  cloudPending = true;
-  cloudStatus('Modification enregistrée localement. Envoi vers Supabase…');
-  if (cloudTimer) clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(async () => {
-    try {
-      await cloudWrite();
-    } catch (e) {
-      cloudStatus('Échec temporaire de synchronisation : ' + (e.message || 'erreur réseau') + '. Nouvelle tentative automatique…');
-      if (cloudTimer) clearTimeout(cloudTimer);
-      cloudTimer = setTimeout(async function retryCloudWrite() {
-        if (!cloudReady || !currentUser || !['admin','staff'].includes(currentUser.role) || !cloudPending) return;
-        try { await cloudWrite(); }
-        catch (retryError) {
-          cloudStatus('Synchronisation toujours en attente : ' + (retryError.message || 'connexion indisponible') + '. Nouvelle tentative automatique…');
-          cloudTimer = setTimeout(retryCloudWrite, 5000);
-        }
-      }, 5000);
-    }
+window.cloudBootstrap = cloudBootstrap;
+window.stockCloudQueue = function(){
+  if (!window.cloudReady || window.cloudApplying || !currentUser || !['admin','staff'].includes(currentUser.role)) return;
+  window.cloudPending = true; cloudStatus('Modification enregistrée localement. Envoi vers Firebase…');
+  if (window.cloudTimer) clearTimeout(window.cloudTimer);
+  window.cloudTimer = setTimeout(async () => {
+    try { await cloudWrite(); }
+    catch(e){ cloudStatus('Échec temporaire de synchronisation : '+(e.message||'erreur réseau')+'. Nouvelle tentative automatique…');
+      window.cloudTimer = setTimeout(async function retry(){ if(!window.cloudReady||!currentUser||!window.cloudPending) return; try{ await cloudWrite(); }catch(e2){ cloudStatus('Synchronisation toujours en attente : '+(e2.message||'connexion indisponible')+'.'); window.cloudTimer=setTimeout(retry,5000); } }, 5000); }
   }, 700);
 };
-window.stockCloudSyncNow = async function () {
-  if (!currentUser || !['admin','staff'].includes(currentUser.role)) {
-    cloudStatus('Connectez-vous avec un compte autorisé pour synchroniser les données de stock.');
-    alert('Connectez-vous avec un compte autorisé pour synchroniser le stock.');
-    return;
+window.stockCloudSyncNow = async function(){
+  if(!currentUser || !['admin','staff'].includes(currentUser.role)){ cloudStatus('Connectez-vous avec un compte autorisé pour synchroniser les données de stock.'); alert('Connectez-vous avec un compte autorisé pour synchroniser le stock.'); return; }
+  try { cloudStatus('Synchronisation en cours…'); await cloudWrite(true); alert('Synchronisation terminée.'); }
+  catch(e){ window.cloudPending=true; cloudStatus('Échec de synchronisation : '+(e.message||'erreur réseau')+'.'); alert('Synchronisation impossible : '+(e.message||'erreur réseau')); }
+};
+setInterval(async () => {
+  if (!window.cloudReady || window.cloudPending || window.cloudApplying || !currentUser || !['admin','staff'].includes(currentUser.role) || !navigator.onLine) return;
+  try { const s = await getDoc(fbRef); if (s.exists() && s.data()?.updatedAt && s.data().updatedAt !== window.cloudLastUpdated) { window.cloudLastUpdated = s.data().updatedAt; window.cloudApplying = true; try { cloudApplyData(s.data().data); } finally { window.cloudApplying = false; } cloudStatus('Mise à jour reçue depuis un autre appareil.', true); } } catch(e) {}
+}, 5000);
+window.addEventListener('online', () => { if (currentUser && ['admin','staff'].includes(currentUser.role)) { cloudStatus('Internet rétabli : reprise de la synchronisation…'); if (window.cloudPending) window.stockCloudSyncNow(); } });
+function syncCloudStaffList(){
+  window.cloudStaffUsers = (db.users||[]).filter(u=>u.role==='staff').map(u=>({ id:u.id, username:u.username, full_name:u.name, role:'staff', active:u.active!==false, can_view_prices:u.canViewPrices===true }));
+}
+window.syncCloudStaffList = syncCloudStaffList; syncCloudStaffList();
+window.refreshCloudStaffList = async function(){ syncCloudStaffList(); if(typeof renderStaffList==='function') renderStaffList(); return window.cloudStaffUsers; };
+window.createCloudStaffUser = async function(){
+  const username=(document.getElementById('staffUsername').value||'').trim().toUpperCase();
+  const fullName=(document.getElementById('staffName').value||'').trim();
+  const password=document.getElementById('staffPassword').value||'';
+  const canViewPrices=!!document.getElementById('staffCanViewPrices')?.checked;
+  if(!username || username.length<2){ alert('Saisissez un identifiant du personnel.'); return; }
+  if(!fullName){ alert('Saisissez le nom et prénom du personnel.'); return; }
+  if(password.length<6){ alert('Le mot de passe doit contenir au moins 6 caractères.'); return; }
+  if(db.users.some(u=>String(u.username).toUpperCase()===username)){ alert('Cet identifiant existe déjà.'); return; }
+  db.users.push({ id: uid(), username, name: fullName, role:'staff', active:true, canViewPrices, passwordHash: await hash(password) });
+  persist(); syncCloudStaffList(); renderStaffList();
+  ['staffUsername','staffName','staffPassword'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  alert('Compte personnel créé et synchronisé via Firebase.');
+};
+window.migrateLocalStaffUser = async function(id){ alert('Ce compte est déjà synchronisé via Firebase.'); };
+window.setCloudStaffPricePermission = async function(id, allowed){ const u=db.users.find(x=>x.id===id&&x.role==='staff'); if(!u) return; u.canViewPrices=!!allowed; persist(); syncCloudStaffList(); renderStaffList(); };
+window.toggleCloudStaffUser = async function(id){ const u=db.users.find(x=>x.id===id&&x.role==='staff'); if(!u) return; u.active = u.active===false; persist(); syncCloudStaffList(); renderStaffList(); };
+window.deleteCloudStaffUser = async function(id){ const u=db.users.find(x=>x.id===id&&x.role==='staff'); if(!u) return; if(confirm('Supprimer le compte de '+u.name+' ?')){ db.users=db.users.filter(x=>x.id!==id); persist(); syncCloudStaffList(); renderStaffList(); } };
+const legacyLockApp = window.lockApp;
+window.enterApp = async function(){
+  const username=document.getElementById('usernameInput').value.trim().toUpperCase(), p=document.getElementById('passwordInput').value;
+  const errorBox=document.getElementById('loginError');
+  if(!username||!p){ errorBox.textContent='Saisissez votre identifiant et votre mot de passe.'; return; }
+  if(!db.users.length && !db.passwordHash){
+    if(username!=='ADMIN'||p.length<4){ errorBox.textContent='Première utilisation : utilisez ADMIN et un mot de passe administrateur d’au moins 4 caractères.'; return; }
+    const h=await hash(p); db.passwordHash=h; db.users=[{id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:h}]; persist();
   }
+  let user=db.users.find(u=>String(u.username||'').toUpperCase()===username && u.active!==false);
+  if(!user){
+    try { const s=await getDoc(fbRef); if(s.exists() && s.data()?.data){ cloudApplyData(s.data().data); window.cloudLastUpdated=s.data().updatedAt||null; user=db.users.find(u=>String(u.username||'').toUpperCase()===username && u.active!==false); } } catch(e) {}
+  }
+  if(!user && username==='ADMIN' && db.passwordHash){ user={id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:db.passwordHash}; db.users.unshift(user); }
+  if(!user || await hash(p)!==user.passwordHash){ errorBox.textContent='Identifiant ou mot de passe incorrect, ou compte désactivé.'; return; }
+  currentUser=user;
+  try { await cloudBootstrap(); } catch(e){ cloudStatus('Connexion réussie, mais synchronisation impossible : '+(e.message||'erreur inconnue')+'.'); }
+  try { syncCloudStaffList(); } catch(e) {}
+  document.getElementById('mPerson').value=currentUserName(); document.getElementById('headerUserName').textContent='— '+currentUserName();
+  document.getElementById('login').classList.add('hidden'); renderCurrencyOptions(); updateCurrencyLabels(); applyPermissions(); renderAll();
+  if(isAdmin()) refreshExchangeRates(); errorBox.textContent='';
+};
+window.lockApp = async function(){ window.cloudReady=false; if(legacyLockApp) legacyLockApp(); };
+window.requestAdminPasswordReset = function(){ alert('Récupération par e-mail désactivée en mode Firebase. L’administrateur peut changer le mot de passe dans Paramètres > Changer le mot de passe administrateur.'); };
+window.changeStaffPassword = async function(){
+  if(!currentUser||currentUser.role!=='staff'){ alert('Cette fonction est réservée au personnel connecté.'); return; }
+  const oldPassword=document.getElementById('staffOldPass').value, newPassword=document.getElementById('staffNewPass').value, confirmation=document.getElementById('staffConfirmPass').value;
+  if(!oldPassword){ alert('Saisissez votre mot de passe actuel.'); return; }
+  if(newPassword.length<6){ alert('Le nouveau mot de passe doit contenir au moins 6 caractères.'); return; }
+  if(newPassword!==confirmation){ alert('Les deux nouveaux mots de passe ne correspondent pas.'); return; }
+  const me=db.users.find(u=>u.id===currentUser.id); if(!me || await hash(oldPassword)!==me.passwordHash){ alert('Mot de passe actuel incorrect.'); return; }
+  me.passwordHash=await hash(newPassword); persist(); syncCloudStaffList();
+  ['staffOldPass','staffNewPass','staffConfirmPass'].forEach(id=>document.getElementById(id).value=''); alert('Votre mot de passe a été modifié. Utilisez-le désormais sur tous vos appareils.');
+};
+window.changePassword = async function(){
+  if(!requireAdmin()) return;
+  const oldPassword=document.getElementById('oldPass').value, newPassword=document.getElementById('newPass').value, confirmation=document.getElementById('confirmPass').value;
+  if(!oldPassword){ alert('Saisissez votre mot de passe actuel.'); return; }
+  if(newPassword.length<4 || newPassword!==confirmation){ alert('Le nouveau mot de passe doit contenir au moins 4 caractères et les deux saisies doivent correspondre.'); return; }
+  if(await hash(oldPassword)!==db.passwordHash){ alert('Mot de passe actuel incorrect.'); return; }
+  db.passwordHash=await hash(newPassword); const admin=db.users.find(u=>u.role==='admin'); if(admin) admin.passwordHash=db.passwordHash; persist();
+  ['oldPass','newPass','confirmPass'].forEach(id=>document.getElementById(id).value=''); alert('Mot de passe administrateur modifié avec succès.');
+};
+window.resetAllStockData = async function(){
+  if(!requireAdmin()) return;
+  if(!window.cloudReady){ cloudStatus('Réinitialisation bloquée : connectez-vous d’abord, puis réessayez.'); alert('Réinitialisation impossible : la synchronisation Firebase n’est pas prête.'); return; }
+  const confirmText=prompt('Pour réinitialiser toutes les données de stock, tapez RÉINITIALISER :'); if(confirmText!=='RÉINITIALISER'){ alert('Réinitialisation annulée.'); return; }
+  const previous=JSON.stringify(db);
   try {
-    cloudStatus('Synchronisation en cours…');
-    await cloudWrite(true);
-    alert('Synchronisation terminée.');
-  } catch (e) {
-    cloudPending = true;
-    cloudStatus('Échec de synchronisation : ' + (e.message || 'erreur réseau') + '. Une nouvelle tentative sera effectuée automatiquement.');
-    alert('Synchronisation impossible : ' + (e.message || 'erreur réseau'));
-  }
+    const keepUsers=db.users, keepHash=db.passwordHash, keepCompany=db.companyName;
+    db={...db, articles:[], stores:[], moves:[], transfers:[], notifications:[], historyArchives:[], users:keepUsers, passwordHash:keepHash, companyName:keepCompany};
+    try { localStorage.setItem(DBKEY, JSON.stringify(db)); } catch(e) {}
+    renderAll(); window.cloudPending=false;
+    await cloudWrite(true); cloudStatus('Réinitialisation terminée et synchronisée sur tous les appareils.', true);
+    alert('Réinitialisation terminée. Les données de stock et les notifications ont été supprimées sur tous les appareils. Les comptes et le mot de passe administrateur sont conservés.');
+  } catch(e){ db=JSON.parse(previous); localStorage.setItem(DBKEY, previous); renderAll(); window.cloudPending=false; cloudStatus('Échec de la réinitialisation Firebase : '+(e.message||'connexion indisponible')+'.'); alert('La réinitialisation n’a pas été effectuée sur Firebase. Les données précédentes ont été restaurées.'); }
 };
+cloudStatus('Synchronisation Firebase : en attente de connexion.', false);
+</script>
 
-// Les comptes du personnel utilisent Supabase Auth et le profil cloud partagé.
-</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
-<!-- ===== AJOUT UNIQUEMENT : HORS-LIGNE + SYNCHRO FIREBASE (aucune ligne existante modifiée) ===== -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-// >>> COLLE ICI TA CONFIG FIREBASE POUR LE STOCK (ne pas réutiliser celle de SONDE GASOIL) <<<
-const firebaseConfig = {
-  apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",
-  authDomain: "stock-8e896.firebaseapp.com",
-  projectId: "stock-8e896",
-  storageBucket: "stock-8e896.firebasestorage.app",
-  messagingSenderId: "564178126888",
-  appId: "1:564178126888:web:da11aae770b83095074d1d"
-};
-const DBKEY = 'stock_manager_v1';
-let fbReady = false, fbApplying = false, fbLastJson = "";
-try {
-  const app = initializeApp(firebaseConfig);
-  const dbFs = getFirestore(app);
-  enableIndexedDbPersistence(dbFs).catch(()=>{});
-  const ref = doc(dbFs, "stock", "main");
-  const readLocal = () => { try { return localStorage.getItem(DBKEY) || ""; } catch(e){ return ""; } };
-  const applyRemote = (json) => {
-    if (!json || json === readLocal()) return;
-    fbApplying = true;
-    try { localStorage.setItem(DBKEY, json); location.reload(); }
-    catch(e){ fbApplying = false; }
-  };
-  fbLastJson = readLocal();
-  // Envoi vers Firebase quand le localStorage change (chaque sauvegarde de l'appli)
-  setInterval(() => {
-    if (!fbReady || fbApplying) return;
-    const cur = readLocal();
-    if (cur && cur !== fbLastJson) {
-      fbLastJson = cur;
-      setDoc(ref, { data: JSON.parse(cur), updatedAt: Date.now() }, { merge: false }).catch(()=>{});
-    }
-  }, 2000);
-  // Réception depuis un autre appareil
-  onSnapshot(ref, (snap) => {
-    if (!snap.exists()) {
-      const cur = readLocal();
-      if (cur) setDoc(ref, { data: JSON.parse(cur), updatedAt: Date.now() }).catch(()=>{});
-      fbReady = true; return;
-    }
-    fbReady = true;
-    const d = snap.data();
-    if (d && d.data) applyRemote(JSON.stringify(d.data));
-  }, () => { fbReady = true; });
-  window.addEventListener('online', () => { const cur = readLocal(); if (cur) setDoc(ref, { data: JSON.parse(cur), updatedAt: Date.now() }).catch(()=>{}); });
-} catch(e) { console.warn("Firebase stock non configuré :", e); }
-</script>
 </body></html>
