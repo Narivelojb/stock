@@ -52,7 +52,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:28
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-<div id="login"><div class="loginbox"><h2 id="loginTitle">Gestion de stock</h2><p class="muted" id="loginInfo">Identifiant et mot de passe requis.</p><label>Identifiant</label><input id="usernameInput" autocomplete="username" placeholder="ADMIN ou identifiant personnel"><label>Mot de passe</label><input id="passwordInput" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')enterApp()"><div class="actions"><button onclick="enterApp()">Continuer</button><button class="secondary" type="button" onclick="requestAdminPasswordReset()">Mot de passe oublié ?</button></div><p class="small" id="loginError"></p><p class="small">La récupération par e-mail concerne uniquement le compte ADMIN.</p></div></div>
+<div id="login"><div class="loginbox"><h2 id="loginTitle">Gestion de stock</h2><p class="muted" id="loginInfo">Identifiant et mot de passe requis.</p><label>Identifiant</label><input id="usernameInput" autocomplete="username" placeholder="ADMIN ou identifiant personnel"><label>Mot de passe</label><input id="passwordInput" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')enterApp()"><div class="actions"><button onclick="enterApp()">Continuer</button><button class="secondary" type="button" onclick="requestAdminPasswordReset()">Mot de passe oublié ?</button><button class="secondary" type="button" onclick="requestAdminPasswordReset()">Débloquer ADMIN sur cet appareil</button></div><p class="small" id="loginError"></p><p class="small">La récupération par e-mail concerne uniquement le compte ADMIN.</p></div></div>
 
 <div id="recoveryOverlay" class="hidden" style="position:fixed;inset:0;z-index:30;background:#172b4d;display:flex;align-items:center;justify-content:center;padding:18px">
   <div class="loginbox" style="max-width:440px">
@@ -485,7 +485,9 @@ window.enterApp = async function(){
   }
   let user=db.users.find(u=>String(u.username||'').toUpperCase()===username && u.active!==false);
   if(!user && username==='ADMIN' && db.passwordHash){ user={id:'admin-main',username:'ADMIN',name:'Administrateur',role:'admin',active:true,passwordHash:db.passwordHash}; db.users.unshift(user); }
-  if(!user || await hash(p)!==user.passwordHash){ errorBox.textContent='Identifiant ou mot de passe incorrect, ou compte désactivé.'; return; }
+  if(!user){ errorBox.textContent='Compte introuvable sur cet appareil et dans Firebase. Clique sur « Débloquer ADMIN sur cet appareil » pour créer un nouveau mot de passe ADMIN.'; return; }
+  if(user.active===false){ errorBox.textContent='Ce compte est désactivé. Demande à l’administrateur de le réactiver.'; return; }
+  if(await hash(p)!==user.passwordHash){ errorBox.textContent='Mot de passe incorrect pour '+username+'. Ce n’est pas forcément ton ancien mot de passe Supabase : la version Firebase utilise le mot de passe local. Clique sur « Débloquer ADMIN sur cet appareil » pour en définir un nouveau.'; return; }
   currentUser=user;
   try { await cloudBootstrap(); } catch(e){ cloudStatus('Connexion réussie, mais synchronisation impossible : '+(e.message||'erreur inconnue')+'.'); }
   try { syncCloudStaffList(); } catch(e) {}
