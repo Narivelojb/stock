@@ -1,38 +1,27 @@
-/* SW V6 - OFFLINE A VIE - Releve - corrige V5 */
-const CACHE='stock-v6-a-vie';
-const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+/* SW V7 MINIMAL OFFLINE A VIE - STOCK - comme Releve/Maintenance mais ne plante jamais */
+const CACHE='stock-v7-minimal';
+const CORE=['./','./index.html'];
 self.addEventListener('install',e=>{
-  e.waitUntil(
-    caches.open(CACHE).then(async c=>{
-      // Ajout un par un : si l'icone manque, l'install ne plante plus
-      for(const f of CORE){ try{ await c.add(f); }catch(err){ console.log('SW Stock: fichier ignore', f); } }
-    }).then(()=>self.skipWaiting())
-  );
+  e.waitUntil(caches.open(CACHE).then(async c=>{
+    for(const f of CORE){ try{ await c.add(f); }catch(err){} }
+  }).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET') return;
-  const url=new URL(e.request.url);
-  const isNav=e.request.mode==='navigate';
-  // Donnees Firestore : ne jamais les mettre en cache, laisser Firestore gerer l'offline
-  if(url.hostname.includes('firestore.googleapis.com') || (url.hostname.includes('firebase') && url.pathname.includes('firestore'))) return;
-  // Librairies Firebase / Google : reseau d'abord, sinon cache, jamais de blocage offline
+  var url=new URL(e.request.url);
+  if(url.hostname.includes('firestore.googleapis.com')) return;
   if(url.hostname.includes('firebase')||url.hostname.includes('gstatic')||url.hostname.includes('googleapis')){
-    e.respondWith(fetch(e.request).then(r=>{
-      if(r.ok){ const c=r.clone(); caches.open(CACHE).then(cache=>cache.put(e.request,c)); }
-      return r;
-    }).catch(()=>caches.match(e.request)));
+    e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));
     return;
   }
-  // Fichiers locaux : cache d'abord + mise a jour en arriere-plan quand en ligne
-  e.respondWith(caches.match(e.request).then(hit=>{
-    const net=fetch(e.request).then(r=>{
-      if(r.ok && url.origin===location.origin){ const c=r.clone(); caches.open(CACHE).then(cache=>cache.put(e.request,c)); }
-      return r;
-    }).catch(()=>hit);
-    if(isNav) return hit || net.catch(()=>caches.match('./index.html'));
+  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
+    var net=fetch(e.request).then(res=>{
+      if(res&&res.ok&&url.origin===self.location.origin){ var cp=res.clone(); caches.open(CACHE).then(c=>c.put(e.request,cp)); }
+      return res;
+    }).catch(()=>hit||caches.match('./index.html'));
     return hit||net;
   }));
 });
