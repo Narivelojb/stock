@@ -165,7 +165,7 @@ async function changePassword(){if(!requireAdmin())return;if(await hash($('oldPa
 const THEMEKEY='gestion_stock_theme';function applyTheme(){const dark=localStorage.getItem(THEMEKEY)==='dark';document.body.classList.toggle('dark-theme',dark);const b=$('themeToggle');if(b){b.textContent=dark?'☀':'🌙';b.title=dark?'Passer en mode clair':'Passer en mode sombre';b.setAttribute('aria-label',b.title);}}function toggleTheme(){const dark=!document.body.classList.contains('dark-theme');localStorage.setItem(THEMEKEY,dark?'dark':'light');applyTheme()}
 load();applyTheme();nav();$('mArticle').addEventListener('change',syncMovementPriceFromArticle);$('loginInfo').textContent=db.passwordHash?'Identifiant et mot de passe requis.':'Première utilisation : utilisez ADMIN pour créer le mot de passe administrateur.';$('loginTitle').textContent='Connexion à Gestion de stock';$('usernameInput').focus();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 <script>var cloudTimer=null;var cloudPending=false;var cloudReady=false;var cloudLastUpdated=null;var cloudApplying=false;var cloudChannel=null;</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
