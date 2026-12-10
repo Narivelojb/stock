@@ -40,11 +40,11 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:28
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}.labelprint{break-inside:avoid}}
 @media print{#printArea{display:block!important}.labelprint{width:330px;margin:0 auto;border:1px solid #111}.labelprint .label-meta{font-size:12px;text-align:left;margin-top:8px}.labelprint .code-area{margin:8px auto}.labelprint svg{max-width:100%;height:auto}.labelprint .qr-area{display:flex;justify-content:center;margin:8px auto}.labelprint .qr-area canvas,.labelprint .qr-area img{max-width:150px;height:auto}}
 
-/* Paramètres : sous-volets repliables un à un */
-#settings .panel>h3:first-of-type{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}
-#settings .panel>h3:first-of-type::before{content:"▼";font-size:12px;transition:transform .15s}
-#settings .panel.settings-collapsed>h3:first-of-type::before{content:"▶"}
-#settings .settings-body{display:block}
+
+/* Paramètres : sous-volets repliables, tous fermés par défaut */
+#settings .panel>h3:first-of-type{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;scroll-margin-top:80px}
+#settings .panel>h3:first-of-type::before{content:"▶";font-size:12px}
+#settings .panel:not(.settings-collapsed)>h3:first-of-type::before{content:"▼"}
 #settings .panel.settings-collapsed .settings-body{display:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
@@ -171,6 +171,32 @@ function importData(e){if(!requireAdmin())return;const f=e.target.files[0];if(!f
 async function changePassword(){if(!requireAdmin())return;if(await hash($('oldPass').value)!==db.passwordHash){alert('Mot de passe actuel incorrect.');return}if($('newPass').value.length<4||$('newPass').value!==$('confirmPass').value){alert('Le nouveau mot de passe doit contenir au moins 4 caractères et les deux saisies doivent correspondre.');return}db.passwordHash=await hash($('newPass').value);const admin=db.users.find(u=>u.role==='admin');if(admin)admin.passwordHash=db.passwordHash;persist();['oldPass','newPass','confirmPass'].forEach(x=>$(x).value='');alert('Mot de passe modifié.')}
 const THEMEKEY='gestion_stock_theme';function applyTheme(){const dark=localStorage.getItem(THEMEKEY)==='dark';document.body.classList.toggle('dark-theme',dark);const b=$('themeToggle');if(b){b.textContent=dark?'☀':'🌙';b.title=dark?'Passer en mode clair':'Passer en mode sombre';b.setAttribute('aria-label',b.title);}}function toggleTheme(){const dark=!document.body.classList.contains('dark-theme');localStorage.setItem(THEMEKEY,dark?'dark':'light');applyTheme()}
 load();applyTheme();nav();$('mArticle').addEventListener('change',syncMovementPriceFromArticle);$('loginInfo').textContent=db.passwordHash?'Identifiant et mot de passe requis.':'Première utilisation : utilisez ADMIN pour créer le mot de passe administrateur.';$('loginTitle').textContent='Connexion à Gestion de stock';$('usernameInput').focus();
+
+
+/* --- Paramètres : sous-volets fermés par défaut, 1 seul ouvert, retour au titre --- */
+function toggleSettingsPanel(header){
+  var panel=header.parentElement;
+  var wasCollapsed=panel.classList.contains('settings-collapsed');
+  document.querySelectorAll('#settings .panel').forEach(function(p){p.classList.add('settings-collapsed');});
+  if(wasCollapsed) panel.classList.remove('settings-collapsed');
+  // Se mettre au titre du sous-volet cliqué (pas au milieu du contenu)
+  setTimeout(function(){
+    try{header.scrollIntoView({behavior:'smooth',block:'start'});window.scrollBy(0,-70);}catch(e){header.scrollIntoView();}
+  },30);
+}
+function initSettingsPanels(){
+  document.querySelectorAll('#settings .panel').forEach(function(panel){
+    if(panel.dataset.settingsCollapsible) return; panel.dataset.settingsCollapsible='1';
+    var h=panel.querySelector('h3'); if(!h) return;
+    var body=document.createElement('div'); body.className='settings-body';
+    var node=h.nextSibling; while(node){var nxt=node.nextSibling; body.appendChild(node); node=nxt;}
+    panel.appendChild(body);
+    h.title='Cliquer pour ouvrir / fermer ce sous-volet';
+    h.addEventListener('click',function(){toggleSettingsPanel(h);});
+    panel.classList.add('settings-collapsed'); // TOUS fermés par défaut
+  });
+}
+initSettingsPanels();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 <script>var cloudTimer=null;var cloudPending=false;var cloudReady=false;var cloudLastUpdated=null;var cloudApplying=false;var cloudChannel=null;</script>
@@ -337,27 +363,5 @@ window.resetAllStockData = async function(){
 cloudStatus('Synchronisation Firebase : en attente de connexion.', false);
 </script>
 <div id="offlineBadge" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111827;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;display:none">📴 Hors ligne — tes données seront synchronisées au retour de la connexion</div>
-<script>(function(){function majBadge(){var b=document.getElementById('offlineBadge');if(!b)return;b.style.display=navigator.onLine?'none':'block';}window.addEventListener('online',majBadge);window.addEventListener('offline',majBadge);majBadge();})();
-/* --- Paramètres : masquer / afficher chaque sous-volet un à un --- */
-function toggleSettingsPanel(header){
-  var panel=header.parentElement;
-  var wasCollapsed=panel.classList.contains('settings-collapsed');
-  document.querySelectorAll('#settings .panel').forEach(function(p){p.classList.add('settings-collapsed');});
-  if(wasCollapsed) panel.classList.remove('settings-collapsed');
-  panel.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function initSettingsPanels(){
-  document.querySelectorAll('#settings .panel').forEach(function(panel,i){
-    if(panel.dataset.settingsCollapsible) return; panel.dataset.settingsCollapsible='1';
-    var h=panel.querySelector('h3'); if(!h) return;
-    var body=document.createElement('div'); body.className='settings-body';
-    var node=h.nextSibling; while(node){var nxt=node.nextSibling; body.appendChild(node); node=nxt;}
-    panel.appendChild(body);
-    h.title='Cliquer pour masquer / afficher ce sous-volet';
-    h.addEventListener('click',function(){toggleSettingsPanel(h);});
-    if(i>0) panel.classList.add('settings-collapsed');
-  });
-}
-document.addEventListener('DOMContentLoaded',initSettingsPanels);
-</script>
+<script>(function(){function majBadge(){var b=document.getElementById('offlineBadge');if(!b)return;b.style.display=navigator.onLine?'none':'block';}window.addEventListener('online',majBadge);window.addEventListener('offline',majBadge);majBadge();})();</script>
 </body></html>
